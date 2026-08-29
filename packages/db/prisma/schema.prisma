@@ -381,9 +381,15 @@ model Contact {
 
   source RecordSource @default(MANUAL)
 
+  lifecycleStatus LifecycleStatus @default(LEAD)
+  customerType    CustomerType?
+  leadSource      LeadSource?
+  phoneE164       String?
+
   lastActivityAt DateTime?
   archivedAt     DateTime?
 
+  qualifications  Qualification[]    @relation("ContactQualifications")
   deals           DealContact[]
   activities      Activity[]
   emailThreads    EmailThread[]
@@ -400,7 +406,56 @@ model Contact {
   @@index([ownerId])
   @@index([lastActivityAt])
   @@index([archivedAt])
+  @@index([phoneE164])
+  @@index([lifecycleStatus])
   @@map("contact")
+}
+
+enum LifecycleStatus {
+  LEAD
+  QUALIFIED
+  CUSTOMER
+  LOST
+}
+
+enum CustomerType {
+  B2C
+  B2B
+}
+
+enum LeadSource {
+  WEBSITE
+  WHATSAPP
+  PHONE
+  FACEBOOK
+  INSTAGRAM
+  BOUTIQUE
+  TERRAIN
+  REFERRAL
+  CAMPAIGN
+  OTHER
+}
+
+enum QualificationNeed {
+  INTERNET
+  MOBILE
+  BOX
+}
+
+enum ProductInterest {
+  FIBRE
+  ADSL
+  DAR_BOX
+  FORFAIT_MOBILE
+  FLOTTE_MOBILE
+  LIGNE_FIXE
+}
+
+enum Eligibility {
+  FIBRE
+  ADSL
+  BOX_4G
+  NOT_ELIGIBLE
 }
 
 enum FactBand {
@@ -939,9 +994,10 @@ model Deal {
   lastActivityAt DateTime?
   archivedAt     DateTime?
 
-  contacts    DealContact[]
-  activities  Activity[]
-  fieldValues FieldValue[]
+  contacts      DealContact[]
+  activities    Activity[]
+  fieldValues   FieldValue[]
+  qualification Qualification? @relation("DealQualification")
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -1582,4 +1638,37 @@ model Apikey {
   @@index([configId])
   @@index([key])
   @@map("apikey")
+}
+
+model Qualification {
+  id        String  @id @default(cuid())
+  contactId String
+  contact   Contact @relation("ContactQualifications", fields: [contactId], references: [id], onDelete: Cascade)
+
+  dealId String? @unique
+  deal   Deal?   @relation("DealQualification", fields: [dealId], references: [id], onDelete: SetNull)
+
+  customerType    CustomerType
+  need            QualificationNeed?
+  productInterest ProductInterest?
+
+  address         String?
+  city            String?
+  urgency         String?
+  currentProvider String?
+  budgetMad       Int?
+  intent          String?
+  notes           String?
+
+  eligibility Eligibility?
+
+  score       Int?
+  scoreSource String?
+
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([contactId, createdAt])
+  @@map("qualification")
 }
