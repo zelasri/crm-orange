@@ -305,8 +305,8 @@ export function ContactsTable() {
 			onRowClick={(row) => openRecord({ kind: "contact", id: row.id })}
 			empty={
 				input.archived
-					? "No archived contacts."
-					: "No contacts match this view."
+					? "Aucun contact archivé."
+					: "Aucun contact ne correspond à cette vue."
 			}
 		/>
 	);

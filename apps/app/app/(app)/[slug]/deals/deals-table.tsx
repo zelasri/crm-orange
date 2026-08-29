@@ -273,7 +273,9 @@ export function DealsTable() {
 			onRowHover={(row) => prefetchRecord({ kind: "deal", id: row.id })}
 			onRowClick={(row) => openRecord({ kind: "deal", id: row.id })}
 			empty={
-				input.archived ? "No archived deals." : "No deals match this view."
+				input.archived
+					? "Aucune opportunité archivée."
+					: "Aucune opportunité ne correspond à cette vue."
 			}
 			meta={
 				input.archived || openPipelineCents === null ? undefined : (

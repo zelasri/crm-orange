@@ -284,8 +284,8 @@ export function CompaniesTable() {
 			onRowClick={(row) => openRecord({ kind: "company", id: row.id })}
 			empty={
 				input.archived
-					? "No archived companies."
-					: "No companies match this view."
+					? "Aucune entreprise archivée."
+					: "Aucune entreprise ne correspond à cette vue."
 			}
 		/>
 	);
