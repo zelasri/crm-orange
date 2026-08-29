@@ -11,6 +11,7 @@
 		"./lib/*": "./src/lib/*.ts"
 	},
 	"scripts": {
+		"test": "bun test",
 		"check-types": "tsc --noEmit",
 		"ui:add": "shadcn add",
 		"lint": "biome check .",
