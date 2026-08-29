@@ -162,7 +162,7 @@ export function CurrencySettings() {
 						<FieldDescription>
 							{canManage
 								? "Changing this re-converts every deal at today's rates. Figures already reported will move."
-								: "Only an owner or an admin can change how money is reported."}
+								: "Seul un propriétaire ou un administrateur peut changer la devise de référence."}
 						</FieldDescription>
 					</Field>
 				</CardContent>
@@ -172,8 +172,9 @@ export function CurrencySettings() {
 				<CardHeader>
 					<CardTitle>Taux de change</CardTitle>
 					<CardDescription>
-						How many {reportingCurrency} one unit of each currency buys. Fetched
-						daily from open.er-api.com; a rate you enter here wins.
+						Combien de {reportingCurrency} vaut une unité de chaque devise.
+						Récupéré chaque jour depuis open.er-api.com ; un taux saisi ici a la
+						priorité.
 					</CardDescription>
 					<CardAction>
 						<Button
@@ -183,7 +184,7 @@ export function CurrencySettings() {
 							onClick={() => refresh.mutate()}
 						>
 							{refresh.isPending ? <Spinner data-icon="inline-start" /> : null}
-							Refresh
+							Actualiser
 						</Button>
 					</CardAction>
 				</CardHeader>
@@ -242,7 +243,7 @@ export function CurrencySettings() {
 							disabled={busy || draftCurrency === "" || draftRate.trim() === ""}
 						>
 							{setRate.isPending ? <Spinner data-icon="inline-start" /> : null}
-							Save rate
+							Enregistrer le taux
 						</Button>
 					</form>
 				</CardContent>
@@ -301,12 +302,12 @@ export function CurrencySettings() {
 					<CardTitle>Devises utilisées</CardTitle>
 					<CardDescription>
 						{unconverted.count === 0
-							? "Every deal with an amount can be converted into the reporting currency."
-							: `${formatCount(unconverted.count, "deal")} cannot be converted, so ${unconverted.count === 1 ? "it is" : "they are"} left out of every total.`}
+							? "Chaque opportunité avec un montant peut être convertie dans la devise de référence."
+							: `${formatCount(unconverted.count, "opportunité")} ne ${unconverted.count === 1 ? "peut" : "peuvent"} pas être convertie${unconverted.count === 1 ? "" : "s"}, elle${unconverted.count === 1 ? " est" : "s sont"} donc exclue${unconverted.count === 1 ? "" : "s"} de chaque total.`}
 						{refreshedAt ? (
 							<>
 								{" "}
-								Rates last fetched <LocalRelativeTime date={refreshedAt} />.
+								Taux récupérés <LocalRelativeTime date={refreshedAt} />.
 							</>
 						) : null}
 					</CardDescription>
