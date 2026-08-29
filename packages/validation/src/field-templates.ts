@@ -6,33 +6,16 @@ export type FieldTemplate = {
 
 export const FIELD_TEMPLATES = {
 	COMPANY: [
+		{ label: "ICE", type: "NUMBER" },
+		{ label: "IF", type: "NUMBER" },
+		{ label: "RC", type: "NUMBER" },
 		{
-			label: "Account type",
+			label: "Secteur",
 			type: "SELECT",
-			options: ["Prospect", "Customer", "Partner", "Churned"],
+			options: ["Commerce", "Restauration", "Services", "Industrie", "Autre"],
 		},
-		{
-			label: "Segment",
-			type: "SELECT",
-			options: ["Enterprise", "Mid-Market", "SMB"],
-		},
-		{
-			label: "Territory",
-			type: "SELECT",
-			options: ["AMER", "EMEA", "APAC"],
-		},
-		{
-			label: "Lifecycle stage",
-			type: "SELECT",
-			options: ["Lead", "MQL", "SQL", "Opportunity", "Customer"],
-		},
-		{
-			label: "Lead source",
-			type: "SELECT",
-			options: ["Inbound", "Outbound", "Event"],
-		},
-		{ label: "ICP fit score", type: "NUMBER" },
-		{ label: "BDR owner", type: "USER" },
+		{ label: "Effectif", type: "NUMBER" },
+		{ label: "Commercial", type: "USER" },
 	],
 	CONTACT: [],
 	DEAL: [],
