@@ -1,0 +1,117 @@
+import type { Db } from "@crm/db";
+import {
+	BadRequestException,
+	Injectable,
+	NotFoundException,
+} from "@nestjs/common";
+import { InjectDatabase } from "../database/database.constants";
+import type {
+	Qualification,
+	QualificationSaveInput,
+} from "./qualifications.contracts";
+
+export const INDIVIDUALS_COMPANY_ID = "company-particuliers";
+
+@Injectable()
+export class QualificationsService {
+	constructor(@InjectDatabase() private readonly db: Db) {}
+
+	async save(input: QualificationSaveInput): Promise<Qualification> {
+		const row = await this.db.qualification.create({ data: input });
+		return this.serialize(row);
+	}
+
+	async complete(id: string, ownerId: string): Promise<Qualification> {
+		const row = await this.db.qualification.findUnique({ where: { id } });
+
+		if (!row) throw new NotFoundException("Cette qualification n'existe pas.");
+
+		if (!row.need) {
+			throw new BadRequestException(
+				"Une qualification sans besoin ne peut pas être terminée.",
+			);
+		}
+
+		const completedAt = new Date();
+
+		if (row.eligibility === "NOT_ELIGIBLE") {
+			const closed = await this.db.$transaction(async (tx) => {
+				await tx.contact.update({
+					where: { id: row.contactId },
+					data: { lifecycleStatus: "LOST" },
+				});
+
+				return tx.qualification.update({
+					where: { id },
+					data: { completedAt },
+				});
+			});
+
+			return this.serialize(closed);
+		}
+
+		const contact = await this.db.contact.findUnique({
+			where: { id: row.contactId },
+			select: { firstName: true, lastName: true, companyId: true },
+		});
+
+		if (!contact) throw new NotFoundException("Ce contact n'existe pas.");
+
+		const updated = await this.db.$transaction(async (tx) => {
+			let companyId = contact.companyId;
+
+			if (row.customerType !== "B2B" || !companyId) {
+				const company = await tx.company.upsert({
+					where: { id: INDIVIDUALS_COMPANY_ID },
+					create: { id: INDIVIDUALS_COMPANY_ID, name: "Particuliers" },
+					update: {},
+					select: { id: true },
+				});
+
+				companyId = company.id;
+			}
+
+			const name = `${contact.firstName} ${contact.lastName ?? ""} — ${row.need}`;
+
+			const deal = await tx.deal.create({
+				data: {
+					name: name.replace(/\s+/g, " ").trim(),
+					companyId,
+					ownerId,
+					contacts: { create: { contactId: row.contactId } },
+				},
+				select: { id: true },
+			});
+
+			await tx.contact.update({
+				where: { id: row.contactId },
+				data: { lifecycleStatus: "QUALIFIED" },
+			});
+
+			return tx.qualification.update({
+				where: { id },
+				data: { dealId: deal.id, completedAt },
+			});
+		});
+
+		return this.serialize(updated);
+	}
+
+	private serialize(row: {
+		id: string;
+		contactId: string;
+		dealId: string | null;
+		need: string | null;
+		eligibility: string | null;
+		completedAt: Date | null;
+	}): Qualification {
+		return {
+			id: row.id,
+			contactId: row.contactId,
+			dealId: row.dealId,
+			need: row.need,
+			eligibility: row.eligibility,
+			completedAt: row.completedAt,
+		};
+	}
+}
