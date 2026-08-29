@@ -10,11 +10,11 @@ import { CompaniesList, CompaniesPage } from "./companies-page";
 import { CompanyDrawer, CompanySheet } from "./company-sheet";
 
 const RAIL = [
-	{ icon: Dashboard, label: "Overview", active: false },
-	{ icon: Building, label: "Companies", active: true },
+	{ icon: Dashboard, label: "Aperçu", active: false },
+	{ icon: Building, label: "Entreprises", active: true },
 	{ icon: Group, label: "Contacts", active: false },
-	{ icon: Partnership, label: "Deals", active: false },
-	{ icon: Settings, label: "Settings", active: false },
+	{ icon: Partnership, label: "Opportunités", active: false },
+	{ icon: Settings, label: "Paramètres", active: false },
 ];
 
 export function ProductShot() {

@@ -110,7 +110,7 @@ export function ChannelPicker({
 									size="xs"
 									variant="outline"
 								>
-									Add
+									Ajouter
 								</Button>
 							) : null}
 						</span>

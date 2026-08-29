@@ -107,7 +107,7 @@ export function EnrichmentQueue() {
 			<PopoverContent align="end" size="panel">
 				<div className="flex items-center justify-between border-b px-4 py-3">
 					<span className="font-semibold text-popover-foreground text-sm">
-						Enriching now
+						Enrichissement en cours
 					</span>
 					<span className="font-mono text-muted-foreground text-xs">
 						{total}
@@ -117,7 +117,7 @@ export function EnrichmentQueue() {
 				{visible.length === 0 ? (
 					<div className="flex flex-col gap-1 px-6 py-8 text-center">
 						<span className="font-medium text-popover-foreground text-sm">
-							Nothing right now
+							Rien pour le moment
 						</span>
 						<span className="text-muted-foreground text-xs">
 							New companies and contacts show up here while your agents look
@@ -143,7 +143,7 @@ export function EnrichmentQueue() {
 								className="cursor-pointer text-primary"
 								onClick={() => setExpanded(true)}
 							>
-								Show all
+								Tout afficher
 							</button>
 						) : null}
 						{footer.action === "load-more" ? (
@@ -156,7 +156,7 @@ export function EnrichmentQueue() {
 									)
 								}
 							>
-								Load more
+								Charger plus
 							</button>
 						) : null}
 					</div>

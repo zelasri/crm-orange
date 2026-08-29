@@ -18,7 +18,7 @@ import { ResearchKey } from "./research-key";
 import { WorkspaceForm } from "./workspace-form";
 
 export const metadata: Metadata = {
-	title: "General",
+	title: "Général",
 };
 
 export default function GeneralSettingsPage() {
@@ -26,9 +26,10 @@ export default function GeneralSettingsPage() {
 		<PageShell>
 			<PageShellHeader>
 				<PageShellHeading>
-					<PageShellTitle>General</PageShellTitle>
+					<PageShellTitle>Général</PageShellTitle>
 					<PageShellDescription>
-						Who you are, and the model the research agent thinks with.
+						Qui vous êtes, et le modèle avec lequel l'agent de recherche
+						réfléchit.
 					</PageShellDescription>
 				</PageShellHeading>
 			</PageShellHeader>

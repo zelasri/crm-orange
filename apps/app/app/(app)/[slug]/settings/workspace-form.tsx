@@ -75,9 +75,9 @@ export function WorkspaceForm() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Workspace</CardTitle>
+				<CardTitle>Espace de travail</CardTitle>
 				<CardDescription>
-					The name and website of the company using this CRM.
+					Le nom et le site de l'entreprise qui utilise ce CRM.
 				</CardDescription>
 
 				<CardAction>
@@ -111,7 +111,7 @@ export function WorkspaceForm() {
 				>
 					<FieldGroup>
 						<Field>
-							<FieldLabel htmlFor={nameId}>Name</FieldLabel>
+							<FieldLabel htmlFor={nameId}>Nom</FieldLabel>
 							<Input
 								id={nameId}
 								value={values.name}
@@ -122,12 +122,12 @@ export function WorkspaceForm() {
 								required
 							/>
 							<FieldDescription>
-								Shown wherever the CRM refers to your own company.
+								Affiché partout où le CRM désigne votre propre entreprise.
 							</FieldDescription>
 						</Field>
 
 						<Field>
-							<FieldLabel htmlFor={websiteId}>Website</FieldLabel>
+							<FieldLabel htmlFor={websiteId}>Site web</FieldLabel>
 							<InputGroup>
 								<InputGroupAddon>
 									<InputGroupText>https://</InputGroupText>
@@ -145,14 +145,16 @@ export function WorkspaceForm() {
 									disabled={!canRename || save.isPending}
 								/>
 							</InputGroup>
-							<FieldDescription>Your own company's website.</FieldDescription>
+							<FieldDescription>
+								Le site de votre propre entreprise.
+							</FieldDescription>
 						</Field>
 					</FieldGroup>
 				</form>
 
 				{canRename ? null : (
 					<p className="text-muted-foreground text-xs">
-						Only an owner or an admin can change this.
+						Seul un propriétaire ou un administrateur peut le modifier.
 					</p>
 				)}
 			</CardContent>

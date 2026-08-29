@@ -55,7 +55,7 @@ export function SlackDisconnectButton({
 				onClick={() => setConfirming(true)}
 				disabled={!canManage || disconnectAction.pending}
 			>
-				Disconnect
+				Déconnecter
 			</Button>
 
 			<AlertDialog
@@ -78,7 +78,7 @@ export function SlackDisconnectButton({
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={disconnectAction.pending}>
-							Cancel
+							Annuler
 						</AlertDialogCancel>
 						<Button
 							variant="destructive"
@@ -89,7 +89,7 @@ export function SlackDisconnectButton({
 								status={disconnectAction.status}
 								pendingLabel="Disconnecting…"
 							>
-								Disconnect
+								Déconnecter
 							</AsyncButtonContent>
 						</Button>
 					</AlertDialogFooter>

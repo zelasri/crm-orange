@@ -35,9 +35,9 @@ export function AddConnectionDialog({
 		>
 			<DialogContent className="max-w-(--container-narrow) gap-0 p-0 md:left-[calc(50%+calc((56px+213px)/2))]">
 				<DialogHeader className="gap-2 px-(--spacing-block-inline) pt-5 pb-4">
-					<DialogTitle className="text-base">Add a connection</DialogTitle>
+					<DialogTitle className="text-base">Ajouter une connexion</DialogTitle>
 					<DialogDescription>
-						Nothing moves until you finish setting one up.
+						Rien ne bouge tant qu'une connexion n'est pas terminée.
 					</DialogDescription>
 				</DialogHeader>
 				<div className="flex flex-col border-y px-2 py-2">
@@ -45,7 +45,7 @@ export function AddConnectionDialog({
 						<CatalogRow
 							logo={GoogleLogo}
 							name="Google Workspace"
-							description="Bring in Gmail messages and Google Calendar meetings"
+							description="Importer les messages Gmail et les rendez-vous Google Calendar"
 							href={`/${slug}/settings/connections/google`}
 						/>
 					) : null}
@@ -53,7 +53,7 @@ export function AddConnectionDialog({
 						<CatalogRow
 							logo={SlackLogo}
 							name="Slack"
-							description="Let deployed agents notify approved channels and people"
+							description="Permettre aux agents déployés de notifier les canaux et personnes approuvés"
 							href={`/${slug}/settings/connections/slack`}
 						/>
 					) : null}
@@ -61,24 +61,24 @@ export function AddConnectionDialog({
 						<CatalogRow
 							logo={MicrosoftLogo}
 							name="Microsoft 365"
-							description="Bring in Outlook email and the people on it"
+							description="Importer les e-mails Outlook et leurs participants"
 							href={`/${slug}/settings/connections/microsoft`}
 						/>
 					) : null}
 					<CatalogRow
 						logo={StripeLogo}
 						name="Stripe"
-						description="Coming soon"
+						description="Bientôt disponible"
 					/>
 					<CatalogRow
 						logo={DocusignLogo}
 						name="Docusign"
-						description="Coming soon"
+						description="Bientôt disponible"
 					/>
 					<CatalogRow
 						logo={Plug}
 						name="Anything else"
-						description="The intake API is not available yet"
+						description="L'API d'entrée n'est pas encore disponible"
 						href={`/${slug}/settings/connections/intake`}
 					/>
 				</div>

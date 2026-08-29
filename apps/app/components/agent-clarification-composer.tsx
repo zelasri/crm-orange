@@ -110,7 +110,7 @@ export function AgentClarificationComposer({
 					{showFreeform ? (
 						<QuestionnaireInput
 							aria-label={options.length > 0 ? "Another answer" : "Your answer"}
-							placeholder="Add the detail the agent needs"
+							placeholder="Ajoutez le détail dont l'agent a besoin"
 							disabled={pending}
 						/>
 					) : null}
@@ -128,7 +128,7 @@ export function AgentClarificationComposer({
 						status={pending ? "pending" : "idle"}
 						pendingLabel="Submitting"
 					>
-						Submit answer
+						Envoyer la réponse
 					</AsyncButtonContent>
 				</QuestionnaireSubmit>
 			</QuestionnaireActions>

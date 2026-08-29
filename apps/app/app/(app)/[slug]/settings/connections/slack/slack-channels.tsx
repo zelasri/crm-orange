@@ -75,9 +75,9 @@ export function SlackChannels() {
 		<section className="flex flex-col gap-3 px-(--spacing-block-inline)">
 			<div className="flex items-end justify-between gap-4">
 				<div>
-					<h2 className="font-medium text-sm">Channels Comp AI can reach</h2>
+					<h2 className="font-medium text-sm">Canaux accessibles</h2>
 					<p className="text-muted-foreground text-xs">
-						Agents pick from this list.
+						Les agents choisissent dans cette liste.
 					</p>
 				</div>
 				<Button
@@ -92,7 +92,7 @@ export function SlackChannels() {
 
 			{channels.stalled ? (
 				<p className="text-warning text-xs">
-					Comp AI is not reading Slack right now. The list can be out of date.
+					Slack n'est pas lu en ce moment. La liste peut être obsolète.
 				</p>
 			) : null}
 
@@ -103,7 +103,7 @@ export function SlackChannels() {
 					</InputGroupAddon>
 					<InputGroupInput
 						onChange={(event) => setQuery(event.target.value)}
-						placeholder="Search channels"
+						placeholder="Rechercher un canal"
 						value={query}
 					/>
 				</InputGroup>
@@ -199,7 +199,7 @@ function AskDialog({
 
 				<AlertDialogFooter>
 					<AlertDialogCancel disabled={status === "pending"}>
-						Cancel
+						Annuler
 					</AlertDialogCancel>
 					<Button
 						disabled={status === "pending"}

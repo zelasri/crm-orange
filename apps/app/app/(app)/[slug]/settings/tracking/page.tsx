@@ -15,7 +15,7 @@ import { getServerQueryClient, getServerTrpc } from "@/lib/trpc/server";
 import { TrackingSections } from "./tracking-sections";
 
 export const metadata: Metadata = {
-	title: "Tracking & Analytics",
+	title: "Suivi et analyse",
 };
 
 export default function TrackingSettingsPage() {

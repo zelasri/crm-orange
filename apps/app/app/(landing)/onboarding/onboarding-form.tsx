@@ -60,7 +60,7 @@ export function OnboardingForm({ placeholder }: { placeholder: string }) {
 		>
 			<FieldGroup>
 				<Field>
-					<FieldLabel htmlFor={nameId}>Company name</FieldLabel>
+					<FieldLabel htmlFor={nameId}>Nom de l'entreprise</FieldLabel>
 					<Input
 						id={nameId}
 						name="name"
@@ -78,7 +78,7 @@ export function OnboardingForm({ placeholder }: { placeholder: string }) {
 				</Field>
 
 				<Field>
-					<FieldLabel htmlFor={slugId}>Workspace URL</FieldLabel>
+					<FieldLabel htmlFor={slugId}>URL de l'espace de travail</FieldLabel>
 					<InputGroup>
 						<InputGroupAddon>
 							<InputGroupText>/</InputGroupText>
@@ -103,12 +103,12 @@ export function OnboardingForm({ placeholder }: { placeholder: string }) {
 						/>
 					</InputGroup>
 					<FieldDescription>
-						Your team will use this address to open the CRM.
+						Votre équipe utilisera cette adresse pour ouvrir le CRM.
 					</FieldDescription>
 				</Field>
 
 				<Field>
-					<FieldLabel htmlFor={websiteId}>Website</FieldLabel>
+					<FieldLabel htmlFor={websiteId}>Site web</FieldLabel>
 					<InputGroup>
 						<InputGroupAddon>
 							<InputGroupText>https://</InputGroupText>
@@ -126,7 +126,8 @@ export function OnboardingForm({ placeholder }: { placeholder: string }) {
 						/>
 					</InputGroup>
 					<FieldDescription>
-						Read once, so every answer afterwards knows what you sell.
+						Lu une fois, pour que chaque réponse ensuite sache ce que vous
+						vendez.
 					</FieldDescription>
 				</Field>
 			</FieldGroup>

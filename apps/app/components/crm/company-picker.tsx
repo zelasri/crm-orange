@@ -21,7 +21,7 @@ export function CompanyPicker({
 	id,
 	value,
 	onValueChange,
-	placeholder = "Choose a company",
+	placeholder = "Choisir une entreprise",
 	none,
 	selected,
 	disabled,
@@ -117,7 +117,7 @@ export function CompanyMenuSearch({
 		>
 			<CommandInput
 				ref={inputRef}
-				placeholder="Search companies…"
+				placeholder="Rechercher une entreprise…"
 				value={text}
 				onValueChange={setText}
 				autoFocus
@@ -158,7 +158,7 @@ export function CompanyMenuSearch({
 }
 
 export function InlineCompanyField({
-	label = "Company",
+	label = "Entreprise",
 	value,
 	onSave,
 	saving = false,

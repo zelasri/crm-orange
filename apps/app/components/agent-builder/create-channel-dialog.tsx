@@ -55,7 +55,7 @@ export function CreateChannelDialog({
 
 			<DialogContent className="sm:max-w-(--container-narrow)">
 				<DialogHeader>
-					<DialogTitle>Create a channel</DialogTitle>
+					<DialogTitle>Créer un canal</DialogTitle>
 					<DialogDescription>
 						Comp AI makes it in Slack and joins it. You can put the agent in it
 						straight after.
@@ -64,7 +64,7 @@ export function CreateChannelDialog({
 
 				<div className="flex flex-col gap-4">
 					<div className="flex flex-col gap-1.5">
-						<Label htmlFor="channel-name">Name</Label>
+						<Label htmlFor="channel-name">Nom</Label>
 						<Input
 							id="channel-name"
 							onChange={(event) => setName(event.target.value)}
@@ -85,7 +85,7 @@ export function CreateChannelDialog({
 							onCheckedChange={setIsPrivate}
 						/>
 						<Label htmlFor="channel-private">
-							Private. Only people you invite can see it.
+							Privé. Seules les personnes invitées peuvent le voir.
 						</Label>
 					</div>
 				</div>
@@ -96,7 +96,7 @@ export function CreateChannelDialog({
 						onClick={() => setOpen(false)}
 						variant="outline"
 					>
-						Cancel
+						Annuler
 					</Button>
 					<Button
 						disabled={!valid || create.isPending}

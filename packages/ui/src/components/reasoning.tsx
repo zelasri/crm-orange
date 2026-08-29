@@ -14,7 +14,7 @@ export function Reasoning({
 	children,
 	className,
 	isStreaming = false,
-	label = "Reasoning",
+	label = "Raisonnement",
 }: {
 	children: ReactNode;
 	className?: string;

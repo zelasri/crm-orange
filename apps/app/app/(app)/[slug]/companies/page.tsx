@@ -18,7 +18,7 @@ import { CompaniesTable } from "./companies-table";
 import { CreateCompanySheet } from "./create-company-sheet";
 
 export const metadata: Metadata = {
-	title: "Companies",
+	title: "Entreprises",
 };
 
 export default function CompaniesPage({
@@ -28,9 +28,9 @@ export default function CompaniesPage({
 		<PageShell className="min-h-0">
 			<PageShellHeader>
 				<PageShellHeading>
-					<PageShellTitle>Companies</PageShellTitle>
+					<PageShellTitle>Entreprises</PageShellTitle>
 					<PageShellDescription>
-						Every account in the pipeline.
+						Chaque compte du pipeline.
 					</PageShellDescription>
 				</PageShellHeading>
 				<PageShellActions>

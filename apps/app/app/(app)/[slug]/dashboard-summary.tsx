@@ -46,10 +46,10 @@ import { SalesDashboard } from "./sales-dashboard";
 
 const CELL = "px-3 py-2.5 align-middle";
 const OPEN_COLUMNS: SimpleTableColumn[] = [
-	{ id: "deal", header: "Deal" },
+	{ id: "deal", header: "Opportunité" },
 	{
 		id: "stage",
-		header: "Stage",
+		header: "Étape",
 		width: "w-32",
 		className: "hidden lg:table-cell",
 	},
@@ -62,21 +62,21 @@ const OPEN_COLUMNS: SimpleTableColumn[] = [
 	{ id: "value", header: "Value", width: "w-20", align: "right" },
 ];
 const TASK_COLUMNS: SimpleTableColumn[] = [
-	{ id: "done", srLabel: "Done", width: "w-8" },
+	{ id: "done", srLabel: "Terminé", width: "w-8" },
 	{ id: "task", header: "Task" },
-	{ id: "overdue", header: "Overdue", width: "w-24", align: "right" },
+	{ id: "overdue", header: "En retard", width: "w-24", align: "right" },
 ];
 const ACTIVITY_COLUMNS: SimpleTableColumn[] = [
-	{ id: "activity", header: "Activity" },
+	{ id: "activity", header: "Activité" },
 	{
 		id: "company",
-		header: "Company",
+		header: "Entreprise",
 		width: "w-44",
 		className: "hidden md:table-cell",
 	},
 	{
 		id: "deal",
-		header: "Deal",
+		header: "Opportunité",
 		width: "w-48",
 		className: "hidden lg:table-cell",
 	},
@@ -86,7 +86,7 @@ const ACTIVITY_COLUMNS: SimpleTableColumn[] = [
 		width: "w-32",
 		className: "hidden md:table-cell",
 	},
-	{ id: "when", header: "When", width: "w-20", align: "right" },
+	{ id: "when", header: "Quand", width: "w-20", align: "right" },
 ];
 
 export function DashboardSummary() {
@@ -134,20 +134,21 @@ export function DashboardSummary() {
 			<div className="grid gap-6 @3xl/page-content:grid-cols-2">
 				<Card className="min-w-0">
 					<CardHeader>
-						<CardTitle>Deals in progress</CardTitle>
+						<CardTitle>Opportunités en cours</CardTitle>
 						<CardDescription>
-							The largest open deals, and how long each has sat in its stage
+							Les plus grosses opportunités ouvertes, et depuis combien de temps
+							chacune stagne
 						</CardDescription>
 						<CardAction>
 							<Button asChild variant="contrast" size="sm">
-								<Link href={workspaceUrl("/deals")}>Open deals</Link>
+								<Link href={workspaceUrl("/deals")}>Opportunités ouvertes</Link>
 							</Button>
 						</CardAction>
 					</CardHeader>
 					<CardPanel>
 						{biggestOpen.length === 0 ? (
 							<CardPanelEmpty>
-								Nothing open. Time to fill the pipeline.
+								Rien d'ouvert. Il est temps de remplir le pipeline.
 							</CardPanelEmpty>
 						) : (
 							<SimpleTable
@@ -198,16 +199,16 @@ export function DashboardSummary() {
 
 				<Card className="min-w-0">
 					<CardHeader>
-						<CardTitle>Overdue tasks</CardTitle>
+						<CardTitle>Tâches en retard</CardTitle>
 						<CardDescription>
 							{overdueTasks.length === 0
-								? "Every task you have logged is either done or still to come"
+								? "Chaque tâche enregistrée est terminée ou encore à venir"
 								: `${formatCount(overdueTasks.length, "task")} past due`}
 						</CardDescription>
 					</CardHeader>
 					<CardPanel>
 						{overdueTasks.length === 0 ? (
-							<CardPanelEmpty>Nothing overdue. Good.</CardPanelEmpty>
+							<CardPanelEmpty>Aucun retard. Parfait.</CardPanelEmpty>
 						) : (
 							<SimpleTable
 								variant="panel"
@@ -220,7 +221,7 @@ export function DashboardSummary() {
 											<Checkbox
 												checked={false}
 												disabled={complete.isPending}
-												aria-label="Mark as done"
+												aria-label="Marquer comme terminé"
 												onCheckedChange={() =>
 													complete.mutate({ id: task.id, completed: true })
 												}
@@ -274,12 +275,14 @@ export function DashboardSummary() {
 					</CardDescription>
 					<CardAction>
 						<Button asChild variant="contrast" size="sm">
-							<Link href={workspaceUrl("/companies")}>All companies</Link>
+							<Link href={workspaceUrl("/companies")}>
+								Toutes les entreprises
+							</Link>
 						</Button>
 					</CardAction>
 				</CardHeader>
 				{recentActivity.length === 0 ? (
-					<CardTableEmpty>Nothing has happened yet.</CardTableEmpty>
+					<CardTableEmpty>Rien ne s'est encore passé.</CardTableEmpty>
 				) : (
 					<SimpleTable columns={ACTIVITY_COLUMNS}>
 						{recentActivity.map((entry) => (

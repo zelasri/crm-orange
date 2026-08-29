@@ -32,7 +32,8 @@ export function CreatedApiKeyDialog({
 				<DialogHeader>
 					<DialogTitle>{apiKey?.name ?? "API key"} created</DialogTitle>
 					<DialogDescription>
-						Copy it now. Nobody, including us, can show it to you again.
+						Copiez-la maintenant. Personne, nous compris, ne pourra vous la
+						remontrer.
 					</DialogDescription>
 				</DialogHeader>
 
@@ -43,12 +44,12 @@ export function CreatedApiKeyDialog({
 						className="font-mono"
 					/>
 					<InputGroupAddon align="inline-end">
-						<CopyValue value={apiKey?.key ?? ""} label="API key" />
+						<CopyValue value={apiKey?.key ?? ""} label="Clé API" />
 					</InputGroupAddon>
 				</InputGroup>
 
 				<DialogFooter>
-					<Button onClick={() => onOpenChange(false)}>Done</Button>
+					<Button onClick={() => onOpenChange(false)}>Terminé</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

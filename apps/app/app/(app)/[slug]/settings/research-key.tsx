@@ -52,10 +52,10 @@ export function ResearchKey() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Company research</CardTitle>
+				<CardTitle>Recherche entreprise</CardTitle>
 				<CardDescription>
-					Enter your Context API key so our agents can research every company in
-					the CRM.
+					Saisissez votre clé API Context pour que nos agents puissent
+					rechercher chaque entreprise du CRM.
 				</CardDescription>
 
 				<CardAction>
@@ -65,7 +65,7 @@ export function ResearchKey() {
 						disabled={save.isPending || draft.trim() === ""}
 					>
 						{save.isPending ? <Spinner data-icon="inline-start" /> : null}
-						{configured ? "Replace key" : "Save key"}
+						{configured ? "Remplacer la clé" : "Enregistrer la clé"}
 					</Button>
 				</CardAction>
 			</CardHeader>
@@ -81,11 +81,11 @@ export function ResearchKey() {
 					<FieldGroup>
 						<Field>
 							<div className="flex items-center justify-between gap-3">
-								<FieldLabel htmlFor={keyId}>Context API key</FieldLabel>
+								<FieldLabel htmlFor={keyId}>Clé API Context</FieldLabel>
 								<StatusIndicator
 									size="sm"
 									tone={configured ? "success" : "warning"}
-									label={configured ? "Connected" : "Not connected"}
+									label={configured ? "Connecté" : "Non connecté"}
 								/>
 							</div>
 							<Input
@@ -101,14 +101,14 @@ export function ResearchKey() {
 								disabled={save.isPending}
 							/>
 							<FieldDescription>
-								Don't have a Context API key?{" "}
+								Vous n'avez pas de clé API Context ?{" "}
 								<a
 									href={CONTEXT_DEV_SIGNUP_URL}
 									target="_blank"
 									rel="noreferrer"
 									className="underline underline-offset-4 hover:text-foreground"
 								>
-									Sign up here
+									Inscrivez-vous ici
 								</a>
 							</FieldDescription>
 						</Field>

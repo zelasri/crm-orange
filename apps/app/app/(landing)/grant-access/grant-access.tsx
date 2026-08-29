@@ -23,12 +23,12 @@ type ProviderGrant = {
 
 const PROVIDERS = {
 	google: {
-		label: "Grant Google access",
+		label: "Accorder l'accès Google",
 		scopes: [...SYNC_SCOPES],
 		Logo: GoogleLogo,
 	},
 	microsoft: {
-		label: "Grant Microsoft access",
+		label: "Accorder l'accès Microsoft",
 		scopes: [...MICROSOFT_SYNC_SCOPES],
 		Logo: MicrosoftLogo,
 	},
@@ -96,7 +96,7 @@ export function GrantAccess({
 				type="button"
 				variant="ghost"
 			>
-				Sign out
+				Déconnexion
 			</Button>
 		</div>
 	);

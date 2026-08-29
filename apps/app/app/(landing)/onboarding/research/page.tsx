@@ -4,7 +4,7 @@ import { requireMailboxAccess } from "@/lib/session";
 import { ResearchForm } from "./research-form";
 
 export const metadata: Metadata = {
-	title: "Research key",
+	title: "Clé de recherche",
 };
 
 export const instant = false;
@@ -15,7 +15,7 @@ export default async function ResearchKeyPage() {
 	return (
 		<AuthShell>
 			<AuthHeading
-				title="Level up your CRM data"
+				title="Enrichissez les données de votre CRM"
 				description="Power your research agent with Context to research every company added to your CRM."
 			/>
 

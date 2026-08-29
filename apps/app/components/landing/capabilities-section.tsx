@@ -97,11 +97,11 @@ function EnrichmentCard() {
 						{row.researching ? (
 							<StatusBadge className="gap-1 bg-border text-muted-foreground">
 								<ResearchingSpinner />
-								Researching
+								Recherche en cours
 							</StatusBadge>
 						) : (
 							<StatusBadge className="bg-primary text-primary-foreground">
-								Enriched
+								Enrichi
 							</StatusBadge>
 						)}
 					</div>
@@ -114,7 +114,7 @@ function EnrichmentCard() {
 function AgentBuilderCard() {
 	return (
 		<BentoCard className="min-w-0 grow gap-5">
-			<CardTitle>Agents that build agents</CardTitle>
+			<CardTitle>Des agents qui construisent des agents</CardTitle>
 			<CardBody>
 				Describe a process in a sentence and the agent writes another agent to
 				run it — on its own queue, on its own schedule.

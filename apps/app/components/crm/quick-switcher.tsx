@@ -69,12 +69,12 @@ export function QuickSwitcher() {
 		<CommandDialog
 			open={open}
 			onOpenChange={(next) => setOpen(next || null)}
-			title="Search"
-			description="Jump to a company, contact or deal"
+			title="Rechercher"
+			description="Aller à une entreprise, un contact ou une opportunité"
 		>
 			<Command shouldFilter={false}>
 				<CommandInput
-					placeholder="Search companies, contacts and deals…"
+					placeholder="Rechercher entreprises, contacts et opportunités…"
 					value={query}
 					onValueChange={setQuery}
 				/>

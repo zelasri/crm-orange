@@ -93,16 +93,16 @@ export function AgentRuns({
 				<select
 					value={outcome}
 					onChange={(event) => setOutcome(event.target.value)}
-					aria-label="Filter run outcomes"
+					aria-label="Filtrer les résultats"
 					className="h-7 rounded-md border bg-muted px-2.5 font-medium text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
 				>
-					<option value="ALL">All outcomes</option>
-					<option value="SUCCEEDED">Succeeded</option>
-					<option value="FAILED">Failed</option>
-					<option value="RUNNING">Running</option>
-					<option value="QUEUED">Queued</option>
-					<option value="WAITING_FOR_APPROVAL">Waiting for approval</option>
-					<option value="CANCELLED">Cancelled</option>
+					<option value="ALL">Tous les résultats</option>
+					<option value="SUCCEEDED">Réussi</option>
+					<option value="FAILED">Échec</option>
+					<option value="RUNNING">En cours</option>
+					<option value="QUEUED">En file</option>
+					<option value="WAITING_FOR_APPROVAL">En attente d'approbation</option>
+					<option value="CANCELLED">Annulé</option>
 				</select>
 			</div>
 
@@ -171,7 +171,7 @@ export function AgentRuns({
 									onClick={() => onRetry(run.id)}
 								>
 									<Icon icon={Renew} data-icon="inline-start" />
-									Retry
+									Réessayer
 								</Button>
 							</span>
 						) : null}
@@ -184,7 +184,7 @@ export function AgentRuns({
 									disabled={cancelling}
 									onClick={() => setConfirming(run.id)}
 								>
-									Stop
+									Arrêter
 								</Button>
 							</span>
 						) : null}
@@ -200,7 +200,7 @@ export function AgentRuns({
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Stop this run?</AlertDialogTitle>
+						<AlertDialogTitle>Arrêter cette exécution ?</AlertDialogTitle>
 						<AlertDialogDescription>
 							The agent stops where it is and the run is recorded as cancelled.
 							Anything it has already done — a note, a task, a Slack message —
@@ -209,7 +209,7 @@ export function AgentRuns({
 					</AlertDialogHeader>
 
 					<AlertDialogFooter>
-						<AlertDialogCancel>Keep running</AlertDialogCancel>
+						<AlertDialogCancel>Continuer l'exécution</AlertDialogCancel>
 						<AlertDialogAction
 							variant="destructive"
 							onClick={() => {
@@ -217,7 +217,7 @@ export function AgentRuns({
 								setConfirming(null);
 							}}
 						>
-							Stop run
+							Arrêter l'exécution
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
@@ -225,7 +225,7 @@ export function AgentRuns({
 
 			{visible.length === 0 ? (
 				<p className="py-12 text-center text-muted-foreground text-sm">
-					No runs match this outcome.
+					Aucune exécution ne correspond à ce résultat.
 				</p>
 			) : null}
 		</div>
@@ -250,12 +250,12 @@ function ExpandedRun({ run }: { run: RunRow }) {
 	return (
 		<div className="min-w-0 border-t">
 			<div className="grid grid-cols-2 gap-x-4 gap-y-3 border-b bg-background px-4 py-3 sm:min-h-[58px] sm:grid-cols-4 sm:items-center sm:gap-0 sm:px-5 sm:py-2">
-				<RunMeta label="Trigger" value={humanStatus(run.triggerType)} />
+				<RunMeta label="Déclencheur" value={humanStatus(run.triggerType)} />
 				<RunMeta
-					label="Initiated by"
+					label="Lancé par"
 					value={run.initiatedBy?.name ?? "Eve scheduler"}
 				/>
-				<RunMeta label="Model" value={run.modelId ?? "Gateway default"} />
+				<RunMeta label="Modèle" value={run.modelId ?? "Gateway default"} />
 				<RunMeta label="Version" value={String(run.version.number)} last />
 			</div>
 
@@ -346,12 +346,12 @@ export function AgentActivity({ activity }: { activity: Activity }) {
 				<select
 					value={kind}
 					onChange={(event) => setKind(event.target.value)}
-					aria-label="Filter activity"
+					aria-label="Filtrer l'activité"
 					className="h-7 rounded-md border bg-muted px-2.5 font-medium text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
 				>
-					<option value="ALL">All changes</option>
-					<option value="agent.">Agent changes</option>
-					<option value="run.">Run requests</option>
+					<option value="ALL">Toutes les modifications</option>
+					<option value="agent.">Modifications de l'agent</option>
+					<option value="run.">Demandes d'exécution</option>
 				</select>
 				<Button
 					variant="outline"
@@ -359,16 +359,16 @@ export function AgentActivity({ activity }: { activity: Activity }) {
 					onClick={() => exportJson("agent-activity.json", visible)}
 				>
 					<Icon icon={Download} data-icon="inline-start" />
-					Export
+					Exporter
 				</Button>
 			</div>
 
 			<div className="min-w-0 overflow-hidden rounded-lg border bg-card">
 				<div className="hidden h-9 items-center border-b bg-background px-5 text-muted-foreground text-xs sm:flex">
-					<span className="w-[166px] shrink-0">Time</span>
-					<span className="min-w-0 flex-1">Change</span>
-					<span className="w-[140px] shrink-0">Actor</span>
-					<span className="w-[118px] shrink-0 text-right">Request</span>
+					<span className="w-[166px] shrink-0">Heure</span>
+					<span className="min-w-0 flex-1">Modifier</span>
+					<span className="w-[140px] shrink-0">Acteur</span>
+					<span className="w-[118px] shrink-0 text-right">Demande</span>
 				</div>
 				{visible.map((event) => (
 					<div
@@ -400,7 +400,7 @@ export function AgentActivity({ activity }: { activity: Activity }) {
 				))}
 				{visible.length === 0 ? (
 					<p className="px-5 py-12 text-center text-muted-foreground text-sm">
-						No changes match this filter.
+						Aucune modification ne correspond à ce filtre.
 					</p>
 				) : null}
 			</div>

@@ -106,7 +106,7 @@ export function NewAgentDialog({ children }: { children: React.ReactNode }) {
 
 			<DialogContent className="sm:max-w-(--container-sheet)">
 				<DialogHeader>
-					<DialogTitle>New agent</DialogTitle>
+					<DialogTitle>Nouvel agent</DialogTitle>
 					<DialogDescription>
 						Say what it is and where it lives. The builder writes the rest. You
 						can change all of this later.
@@ -115,7 +115,7 @@ export function NewAgentDialog({ children }: { children: React.ReactNode }) {
 
 				<div className="flex flex-col gap-4">
 					<div className="flex flex-col gap-1.5">
-						<Label htmlFor="agent-name">Name</Label>
+						<Label htmlFor="agent-name">Nom</Label>
 						<Input
 							id="agent-name"
 							onChange={(event) => setName(event.target.value)}
@@ -125,7 +125,7 @@ export function NewAgentDialog({ children }: { children: React.ReactNode }) {
 					</div>
 
 					<div className="flex flex-col gap-1.5">
-						<Label htmlFor="agent-job">What it should do</Label>
+						<Label htmlFor="agent-job">Ce qu'il doit faire</Label>
 						<Textarea
 							id="agent-job"
 							onChange={(event) => setJob(event.target.value)}
@@ -136,10 +136,10 @@ export function NewAgentDialog({ children }: { children: React.ReactNode }) {
 					</div>
 
 					<div className="flex flex-col gap-1.5">
-						<Label htmlFor="agent-channel">Lives in</Label>
+						<Label htmlFor="agent-channel">Réside à</Label>
 						<Select onValueChange={setChannelId} value={channelId}>
 							<SelectTrigger id="agent-channel">
-								<SelectValue placeholder="Pick a Slack channel" />
+								<SelectValue placeholder="Choisir un canal Slack" />
 							</SelectTrigger>
 							<SelectContent>
 								{rows.map((row) => (
@@ -159,7 +159,7 @@ export function NewAgentDialog({ children }: { children: React.ReactNode }) {
 					</div>
 
 					<div className="flex flex-col gap-1.5">
-						<Label>Allowed to</Label>
+						<Label>Autorisé à</Label>
 						<div className="flex flex-wrap gap-2">
 							{schemas.agents.permissions.map((entry) => {
 								const on = allowed.includes(entry.id);
@@ -195,14 +195,14 @@ export function NewAgentDialog({ children }: { children: React.ReactNode }) {
 
 				<DialogFooter className="items-center">
 					<p className="mr-auto text-muted-foreground text-xs">
-						Nothing sends until you turn it on.
+						Rien n'est envoyé tant que vous ne l'activez pas.
 					</p>
 					<Button
 						disabled={create.isPending}
 						onClick={() => setOpen(false)}
 						variant="outline"
 					>
-						Cancel
+						Annuler
 					</Button>
 					<Button disabled={!ready || create.isPending} onClick={hand}>
 						{create.isPending ? "Handing over…" : "Hand to the builder"}

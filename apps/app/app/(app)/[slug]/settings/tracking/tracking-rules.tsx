@@ -17,12 +17,12 @@ import { useTRPC } from "@/lib/trpc/client";
 const RULES = [
 	{
 		flag: "crossDomain",
-		label: "Automatic cross-domain linking",
+		label: "Liaison inter-domaines automatique",
 		hint: "Carry the visitor between the domains below, so one journey is not counted as two people",
 	},
 	{
 		flag: "limitToDomains",
-		label: "Limit tracking to the domains below",
+		label: "Limiter le suivi aux domaines ci-dessous",
 		hint: "On any other domain the script loads and then does nothing",
 	},
 ] as const;
@@ -47,9 +47,9 @@ export function TrackingRules() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Tracking rules</CardTitle>
+				<CardTitle>Règles de suivi</CardTitle>
 				<CardDescription>
-					Where the script may run, and how it follows a visitor.
+					Où le script peut tourner, et comment il suit un visiteur.
 				</CardDescription>
 			</CardHeader>
 

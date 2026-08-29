@@ -93,7 +93,7 @@ export function DeleteChatAction({
 							disabled={removeAction.pending}
 						>
 							<Icon icon={OverflowMenuVertical} />
-							<span className="sr-only">More chat actions</span>
+							<span className="sr-only">Plus d'actions sur la discussion</span>
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end">
@@ -102,7 +102,7 @@ export function DeleteChatAction({
 							onSelect={() => setConfirming(true)}
 						>
 							<Icon icon={TrashCan} />
-							Delete chat
+							Supprimer la discussion
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
@@ -124,7 +124,7 @@ export function DeleteChatAction({
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={removeAction.pending}>
-							Cancel
+							Annuler
 						</AlertDialogCancel>
 						<Button
 							variant="destructive"
@@ -138,7 +138,7 @@ export function DeleteChatAction({
 								successLabel="Deleted"
 								errorLabel="Try again"
 							>
-								Delete chat
+								Supprimer la discussion
 							</AsyncButtonContent>
 						</Button>
 					</AlertDialogFooter>

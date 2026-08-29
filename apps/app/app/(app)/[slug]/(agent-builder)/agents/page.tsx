@@ -20,9 +20,10 @@ export default function AgentsPage() {
 		<PageShell className="min-h-0">
 			<PageShellHeader>
 				<PageShellHeading>
-					<PageShellTitle>Team agents</PageShellTitle>
+					<PageShellTitle>Agents d'équipe</PageShellTitle>
 					<PageShellDescription>
-						Durable automations created from private agent-builder chats.
+						Automatisations durables créées depuis les chats privés du
+						constructeur d'agents.
 					</PageShellDescription>
 				</PageShellHeading>
 			</PageShellHeader>

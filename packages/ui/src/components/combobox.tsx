@@ -32,7 +32,7 @@ function Combobox({
 	selectedOption,
 	value,
 	onValueChange,
-	placeholder = "Select an option",
+	placeholder = "Choisir une option",
 	searchPlaceholder = "Search…",
 	empty = "Nothing matches.",
 	search,

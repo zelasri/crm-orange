@@ -39,7 +39,7 @@ function columns(
 	return [
 		{
 			id: "name",
-			header: "Name",
+			header: "Nom",
 			sortable: true,
 			hideable: false,
 			width: "w-[28%]",
@@ -60,7 +60,7 @@ function columns(
 		},
 		{
 			id: "createdAt",
-			header: "Created",
+			header: "Créé",
 			sortable: true,
 			width: "w-[16%]",
 			hideBelow: "md",
@@ -73,7 +73,7 @@ function columns(
 		{
 			id: "lastRequest",
 			header: "Last used",
-			label: "Last used date",
+			label: "Dernière utilisation",
 			sortable: true,
 			width: "w-[16%]",
 			hideBelow: "lg",
@@ -89,7 +89,7 @@ function columns(
 		},
 		{
 			id: "expiresAt",
-			header: "Expires",
+			header: "Expire",
 			sortable: true,
 			width: "w-[14%]",
 			hideBelow: "lg",
@@ -105,7 +105,7 @@ function columns(
 						<LocalRelativeTime date={row.expiresAt} />
 					</span>
 				) : (
-					<span className="text-muted-foreground">Never</span>
+					<span className="text-muted-foreground">Jamais</span>
 				),
 		},
 		{
@@ -138,12 +138,12 @@ function columns(
 						</AlertDialogHeader>
 
 						<AlertDialogFooter>
-							<AlertDialogCancel>Cancel</AlertDialogCancel>
+							<AlertDialogCancel>Annuler</AlertDialogCancel>
 							<AlertDialogAction
 								variant="destructive"
 								onClick={() => onRevoke(row)}
 							>
-								Revoke
+								Révoquer
 							</AlertDialogAction>
 						</AlertDialogFooter>
 					</AlertDialogContent>
@@ -179,7 +179,7 @@ export function ApiKeysTable() {
 	return (
 		<DataTable
 			query={query}
-			search={<ListSearch placeholder="Search by name…" />}
+			search={<ListSearch placeholder="Rechercher par nom…" />}
 			columns={columns(
 				(apiKey) => revoke.mutate({ id: apiKey.id }),
 				revoke.isPending,

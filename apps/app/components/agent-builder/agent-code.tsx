@@ -160,7 +160,7 @@ export function AgentCode({
 					<div>
 						<h2 className="font-semibold text-lg tracking-tight">Code</h2>
 						<p className="text-muted-foreground text-sm">
-							What the agent actually runs.
+							Ce que l'agent exécute réellement.
 						</p>
 					</div>
 
@@ -230,10 +230,10 @@ export function AgentCode({
 			<SaveBar
 				description={`${changed.length} file${changed.length === 1 ? "" : "s"} changed. Saving writes a new revision.`}
 				open={changed.length > 0}
-				title="Unsaved code"
+				title="Code non enregistré"
 			>
 				<Button disabled={saving} onClick={discard} size="sm" variant="outline">
-					Discard
+					Abandonner
 				</Button>
 				<Button
 					disabled={saving}
@@ -242,7 +242,7 @@ export function AgentCode({
 					}}
 					size="sm"
 				>
-					{saving ? "Saving…" : "Save"}
+					{saving ? "Enregistrement…" : "Enregistrer"}
 				</Button>
 			</SaveBar>
 		</EditProvider>

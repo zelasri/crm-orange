@@ -42,33 +42,33 @@ const TAB_LABELS = {
 
 const EMPTY_STATES = {
 	all: {
-		title: "Nothing has happened yet",
+		title: "Rien ne s'est encore passé",
 		description:
 			"Calls, notes, emails and meetings all land here. Log the first one above, or wait for Gmail and Calendar to sync.",
 	},
 	notes: {
-		title: "No notes",
+		title: "Aucune note",
 		description:
 			"Notes are what you write down for the next person to read — what they care about, who else is involved, what you promised.",
 	},
 	email: {
-		title: "No email",
+		title: "Aucun e-mail",
 		description:
 			"Threads appear here as they are synced from Gmail. Nothing from before this mailbox was connected is imported.",
 	},
 	meetings: {
-		title: "No meetings",
+		title: "Aucun rendez-vous",
 		description:
 			"Calendar events with someone from this record on them show up here, past and upcoming.",
 	},
 	upcoming: {
-		title: "Nothing outstanding",
+		title: "Rien en attente",
 		description:
 			"Tasks you have not finished appear here, and at the top of the All tab until they are done.",
 	},
 	done: {
-		title: "Nothing finished yet",
-		description: "Tasks move here once you tick them off.",
+		title: "Rien de terminé",
+		description: "Les tâches arrivent ici une fois cochées.",
 	},
 } satisfies Record<TimelineTab, { title: string; description: string }>;
 
@@ -225,7 +225,7 @@ export function Timeline({ anchor }: { anchor: TimelineAnchor }) {
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-4">
 					{pinnedEntries.length > 0 ? (
 						<TimelineDay
-							label="Outstanding"
+							label="En attente"
 							entries={pinnedEntries}
 							anchor={anchor}
 						/>

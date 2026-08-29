@@ -173,7 +173,7 @@ export function TeamAgentDetail({
 			<PageShell>
 				<PageShellHeader>
 					<PageShellHeading>
-						<PageShellTitle>Agent unavailable</PageShellTitle>
+						<PageShellTitle>Agent indisponible</PageShellTitle>
 						<PageShellDescription>{agent.error.message}</PageShellDescription>
 					</PageShellHeading>
 				</PageShellHeader>
@@ -232,13 +232,13 @@ export function TeamAgentDetail({
 						</span>
 						<div className="mt-1 flex flex-wrap gap-2">
 							<Button onClick={() => setRunsOpen(true)} variant="outline">
-								Runs
+								Exécutions
 								<span className="font-mono text-muted-foreground">
 									{data.runCount}
 								</span>
 							</Button>
 							<Button asChild variant="outline">
-								<Link href={workspaceUrl("/chat")}>Open in chat</Link>
+								<Link href={workspaceUrl("/chat")}>Ouvrir dans le chat</Link>
 							</Button>
 							{isDraft && data.canManage ? (
 								<DraftAgentActions
@@ -260,7 +260,7 @@ export function TeamAgentDetail({
 										errorLabel="Try again"
 									>
 										<Icon icon={Play} data-icon="inline-start" />
-										Run now
+										Exécuter maintenant
 									</AsyncButtonContent>
 								</Button>
 							) : null}
@@ -278,7 +278,7 @@ export function TeamAgentDetail({
 										errorLabel="Try again"
 									>
 										<Icon icon={Pause} data-icon="inline-start" />
-										Pause
+										Suspendre
 									</AsyncButtonContent>
 								</Button>
 							) : null}
@@ -296,7 +296,7 @@ export function TeamAgentDetail({
 										errorLabel="Try again"
 									>
 										<Icon icon={Play} data-icon="inline-start" />
-										Resume
+										Reprendre
 									</AsyncButtonContent>
 								</Button>
 							) : null}
@@ -397,7 +397,7 @@ function DraftAgentActions({
 						href={workspaceUrl(`/chat/${version.sourceConversationId}`)}
 						transitionTypes={["nav-back"]}
 					>
-						Change details
+						Modifier les détails
 					</Link>
 				</Button>
 			) : null}
@@ -412,7 +412,7 @@ function DraftAgentActions({
 					successLabel="Deployed"
 					errorLabel="Try again"
 				>
-					Deploy agent
+					Déployer l'agent
 				</AsyncButtonContent>
 			</Button>
 			<DeleteAgentAction agentId={agentId} name={name} />
@@ -465,7 +465,7 @@ function DeleteAgentAction({
 						disabled={removeAction.pending}
 					>
 						<Icon icon={OverflowMenuVertical} />
-						<span className="sr-only">More agent actions</span>
+						<span className="sr-only">Plus d'actions sur l'agent</span>
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end">
@@ -474,7 +474,7 @@ function DeleteAgentAction({
 						onSelect={() => setConfirming(true)}
 					>
 						<Icon icon={TrashCan} />
-						Delete agent
+						Supprimer l'agent
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
@@ -497,7 +497,7 @@ function DeleteAgentAction({
 
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={removeAction.pending}>
-							Cancel
+							Annuler
 						</AlertDialogCancel>
 						<Button
 							variant="destructive"
@@ -511,7 +511,7 @@ function DeleteAgentAction({
 								successLabel="Deleted"
 								errorLabel="Try again"
 							>
-								Delete agent
+								Supprimer l'agent
 							</AsyncButtonContent>
 						</Button>
 					</AlertDialogFooter>
@@ -529,7 +529,7 @@ function AgentOverview({ agent }: { agent: AgentDetail }) {
 	if (!capabilities) {
 		return (
 			<p className="text-muted-foreground text-sm">
-				This agent has no deployed version yet.
+				Cet agent n'a pas encore de version déployée.
 			</p>
 		);
 	}

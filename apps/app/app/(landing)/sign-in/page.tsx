@@ -9,7 +9,7 @@ import { SocialSignIn } from "./social-sign-in";
 import { type SsoProvider, SsoSignIn } from "./sso-sign-in";
 
 export const metadata: Metadata = {
-	title: "Sign in",
+	title: "Se connecter",
 };
 
 type SignInOptions = {
@@ -46,8 +46,8 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 			<Suspense
 				fallback={
 					<AuthHeading
-						title="Welcome back"
-						description="Sign in with your account to continue."
+						title="Bon retour"
+						description="Connectez-vous avec votre compte pour continuer."
 					/>
 				}
 			>
@@ -89,8 +89,8 @@ async function SignIn({
 		return (
 			<>
 				<AuthHeading
-					title="No way in yet"
-					description="This CRM has no sign-in method configured, so nobody can get in — including you."
+					title="Aucun accès pour l'instant"
+					description="Aucune méthode de connexion n'est configurée sur ce CRM, personne ne peut donc entrer — vous compris."
 				/>
 
 				<p className="text-center text-muted-foreground text-sm/5">
@@ -106,8 +106,8 @@ async function SignIn({
 	return (
 		<>
 			<AuthHeading
-				title="Welcome back"
-				description="Sign in with your account to continue."
+				title="Bon retour"
+				description="Connectez-vous avec votre compte pour continuer."
 			/>
 
 			{showSso ? <SsoSignIn providers={providers} /> : null}

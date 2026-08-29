@@ -109,7 +109,7 @@ export function CompaniesBulkActions({
 					<DropdownMenuGroup>
 						<DropdownMenuItem onSelect={() => restore.mutate({ ids })}>
 							<Undo />
-							Restore
+							Restaurer
 						</DropdownMenuItem>
 					</DropdownMenuGroup>
 					<DropdownMenuSeparator />
@@ -118,7 +118,7 @@ export function CompaniesBulkActions({
 							variant="destructive"
 							onSelect={() => setConfirming(true)}
 						>
-							Delete forever
+							Supprimer définitivement
 						</DropdownMenuItem>
 					</DropdownMenuGroup>
 				</BulkActionsMenu>
@@ -127,7 +127,7 @@ export function CompaniesBulkActions({
 					open={confirming}
 					onOpenChange={setConfirming}
 					title={`Delete ${companies(ids.length)} forever?`}
-					description="This cannot be undone."
+					description="Cette action est irréversible."
 					onConfirm={() => purge.mutate({ ids })}
 				/>
 			</>
@@ -147,14 +147,14 @@ export function CompaniesBulkActions({
 			<DropdownMenuGroup>
 				<DropdownMenuItem onSelect={() => enrich.mutate({ ids })}>
 					<Renew />
-					Re-enrich
+					Réenrichir
 				</DropdownMenuItem>
 			</DropdownMenuGroup>
 			<DropdownMenuSeparator />
 			<DropdownMenuGroup>
 				<DropdownMenuItem onSelect={() => archive.mutate({ ids })}>
 					<Archive />
-					Archive
+					Archiver
 				</DropdownMenuItem>
 			</DropdownMenuGroup>
 		</BulkActionsMenu>

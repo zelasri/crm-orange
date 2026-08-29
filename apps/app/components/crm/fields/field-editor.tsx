@@ -444,7 +444,7 @@ export function FieldEditor({
 						<AlertDialogHeader>
 							<AlertDialogTitle>Archive {field.label}?</AlertDialogTitle>
 							<AlertDialogDescription>
-								Hidden everywhere. Its values are kept.
+								Masqué partout. Ses valeurs sont conservées.
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 						<AlertDialogFooter>
@@ -453,7 +453,7 @@ export function FieldEditor({
 								variant="destructive"
 								onClick={() => archive.mutate({ id: field.id })}
 							>
-								Archive field
+								Archiver le champ
 							</AlertDialogAction>
 						</AlertDialogFooter>
 					</AlertDialogContent>

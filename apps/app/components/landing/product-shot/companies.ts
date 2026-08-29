@@ -62,11 +62,11 @@ export const MOCK_COMPANIES: MockCompany[] = [
 ];
 
 export const COMPANY_COLUMNS = [
-	{ label: "Company", width: "26%" },
-	{ label: "Domain", width: "16%" },
-	{ label: "Industry", width: "16%" },
-	{ label: "Owner", width: "16%" },
+	{ label: "Entreprise", width: "26%" },
+	{ label: "Domaine", width: "16%" },
+	{ label: "Secteur", width: "16%" },
+	{ label: "Responsable", width: "16%" },
 	{ label: "Contacts", width: "9%" },
-	{ label: "Deals", width: "9%" },
-	{ label: "Last activity", width: "12%" },
+	{ label: "Opportunités", width: "9%" },
+	{ label: "Dernière activité", width: "12%" },
 ] as const;

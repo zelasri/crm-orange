@@ -99,7 +99,7 @@ export function TrackingScript() {
 			<CardHeader>
 				<CardTitle>
 					<div className="flex items-center gap-2">
-						Tracking script
+						Script de suivi
 						<StatusIndicator
 							size="sm"
 							tone={paused ? "warning" : receivingSince ? "success" : "neutral"}
@@ -114,7 +114,7 @@ export function TrackingScript() {
 					</div>
 				</CardTitle>
 				<CardDescription>
-					One tag, 4 KB, in the head of every page you measure.
+					Une balise, 4 Ko, dans le head de chaque page mesurée.
 				</CardDescription>
 
 				<CardAction>
@@ -126,7 +126,7 @@ export function TrackingScript() {
 						type="button"
 					>
 						<Icon icon={Copy} data-icon="inline-start" />
-						Copy
+						Copier
 					</Button>
 				</CardAction>
 			</CardHeader>
@@ -139,7 +139,7 @@ export function TrackingScript() {
 					onValueChange={setSection}
 				>
 					<AccordionItem value="html">
-						<AccordionTrigger>Paste it into your HTML</AccordionTrigger>
+						<AccordionTrigger>Collez-le dans votre HTML</AccordionTrigger>
 						<AccordionContent className="flex flex-col gap-4">
 							<pre className="overflow-x-auto rounded-md border bg-muted p-4 font-mono text-code-foreground text-xs/5">
 								<span className="text-code-accent">{"<script"}</span>
@@ -160,7 +160,7 @@ export function TrackingScript() {
 
 					<AccordionItem value="gtm">
 						<AccordionTrigger>
-							Add it through Google Tag Manager
+							L'ajouter via Google Tag Manager
 						</AccordionTrigger>
 						<AccordionContent className="flex flex-col gap-4">
 							<pre className="overflow-x-auto rounded-md border bg-muted p-4 font-mono text-code-foreground text-xs/5">
@@ -171,7 +171,9 @@ export function TrackingScript() {
 								<span className="text-code-accent">{"></script>"}</span>
 							</pre>
 							<ol className="flex list-decimal flex-col gap-1 pl-4 text-muted-foreground text-xs/relaxed">
-								<li>In Tag Manager, add a new Custom HTML tag.</li>
+								<li>
+									Dans Tag Manager, ajoutez une balise HTML personnalisée.
+								</li>
 								<li>
 									Paste this snippet — not the one above — as the tag's HTML.
 								</li>
@@ -196,7 +198,7 @@ export function TrackingScript() {
 						htmlFor="tracking-paused"
 						className="flex flex-col items-start gap-1"
 					>
-						<span className="text-sm">Pause tracking</span>
+						<span className="text-sm">Suspendre le suivi</span>
 						<span className="font-normal text-muted-foreground text-xs">
 							The script keeps loading and records nothing. Your domains and
 							settings are kept
@@ -222,13 +224,15 @@ export function TrackingScript() {
 									size="xs"
 									disabled={!canManage || rotate.isPending}
 								>
-									Rotate site ID
+									Régénérer l'identifiant du site
 								</Button>
 							</AlertDialogTrigger>
 
 							<AlertDialogContent>
 								<AlertDialogHeader>
-									<AlertDialogTitle>Rotate the site ID?</AlertDialogTitle>
+									<AlertDialogTitle>
+										Régénérer l'identifiant du site ?
+									</AlertDialogTitle>
 									<AlertDialogDescription>
 										Every copy of the old script stops recording at once,
 										including any you have forgotten about. You will need to
@@ -238,12 +242,12 @@ export function TrackingScript() {
 								</AlertDialogHeader>
 
 								<AlertDialogFooter>
-									<AlertDialogCancel>Cancel</AlertDialogCancel>
+									<AlertDialogCancel>Annuler</AlertDialogCancel>
 									<AlertDialogAction
 										variant="destructive"
 										onClick={() => rotate.mutate()}
 									>
-										Rotate
+										Régénérer
 									</AlertDialogAction>
 								</AlertDialogFooter>
 							</AlertDialogContent>

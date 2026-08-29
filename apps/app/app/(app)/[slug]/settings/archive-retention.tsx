@@ -53,9 +53,10 @@ export function ArchiveRetention() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Archived records</CardTitle>
+				<CardTitle>Enregistrements archivés</CardTitle>
 				<CardDescription>
-					Deleted records are archived and hidden, then pruned for good.
+					Les enregistrements supprimés sont archivés puis effacés
+					définitivement.
 				</CardDescription>
 
 				<CardAction>
@@ -90,7 +91,7 @@ export function ArchiveRetention() {
 					<FieldGroup>
 						<Field>
 							<FieldLabel htmlFor={daysId}>
-								Prune archived records after
+								Effacer les archives après
 							</FieldLabel>
 							<Input
 								id={daysId}
@@ -99,7 +100,7 @@ export function ArchiveRetention() {
 								disabled={save.isPending}
 								onChange={(event) => setDraft(event.target.value)}
 							/>
-							<FieldDescription>Days. 180 is the default.</FieldDescription>
+							<FieldDescription>Jours. 180 par défaut.</FieldDescription>
 						</Field>
 					</FieldGroup>
 				</form>

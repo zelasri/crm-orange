@@ -92,7 +92,7 @@ export function filterPlacement(entity: FieldEntity): string {
 }
 
 export const ENTITY_TABS = [
-	{ kind: "company", label: "Companies" },
+	{ kind: "company", label: "Entreprises" },
 	{ kind: "contact", label: "Contacts" },
-	{ kind: "deal", label: "Deals" },
+	{ kind: "deal", label: "Opportunités" },
 ] as const satisfies readonly { kind: RecordKind; label: string }[];

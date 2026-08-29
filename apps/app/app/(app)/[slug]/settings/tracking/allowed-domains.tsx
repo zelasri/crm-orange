@@ -42,9 +42,9 @@ import { useTRPC } from "@/lib/trpc/client";
 const CELL = "px-3 py-2.5 align-middle";
 
 const COLUMNS: SimpleTableColumn[] = [
-	{ id: "domain", header: "Domain" },
-	{ id: "scope", header: "Scope", width: "w-40" },
-	{ id: "pageViews", header: "Page views", width: "w-28", align: "right" },
+	{ id: "domain", header: "Domaine" },
+	{ id: "scope", header: "Portée", width: "w-40" },
+	{ id: "pageViews", header: "Pages vues", width: "w-28", align: "right" },
 	{ id: "lastSeen", header: "Last seen", width: "w-28", align: "right" },
 	{ id: "actions", srLabel: "Actions", width: "w-24" },
 ];
@@ -77,9 +77,9 @@ export function AllowedDomains() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Allowed domains</CardTitle>
+				<CardTitle>Domaines autorisés</CardTitle>
 				<CardDescription>
-					The script records page views on these hosts only.
+					Le script n'enregistre les pages vues que sur ces hôtes.
 				</CardDescription>
 
 				<CardAction>
@@ -89,7 +89,7 @@ export function AllowedDomains() {
 
 			{domains.length === 0 ? (
 				<CardTableEmpty>
-					Add the domain your website runs on to get your tracking script.
+					Ajoutez le domaine de votre site pour obtenir votre script de suivi.
 				</CardTableEmpty>
 			) : (
 				<SimpleTable columns={COLUMNS}>
@@ -119,7 +119,7 @@ export function AllowedDomains() {
 										disabled={remove.isPending}
 										onClick={() => remove.mutate({ id: domain.id })}
 									>
-										Remove
+										Retirer
 									</Button>
 								) : null}
 							</TableCell>
@@ -161,7 +161,7 @@ function AddDomain({ disabled }: { disabled: boolean }) {
 			<PopoverTrigger asChild>
 				<Button size="sm" disabled={disabled}>
 					<Icon icon={Add} data-icon="inline-start" />
-					Add domain
+					Ajouter un domaine
 				</Button>
 			</PopoverTrigger>
 
@@ -174,7 +174,7 @@ function AddDomain({ disabled }: { disabled: boolean }) {
 					}}
 				>
 					<Field>
-						<FieldLabel htmlFor={hostId}>Domain</FieldLabel>
+						<FieldLabel htmlFor={hostId}>Domaine</FieldLabel>
 						<Input
 							id={hostId}
 							value={host}
@@ -188,7 +188,7 @@ function AddDomain({ disabled }: { disabled: boolean }) {
 					</Field>
 
 					<Field>
-						<FieldLabel htmlFor={scopeId}>Scope</FieldLabel>
+						<FieldLabel htmlFor={scopeId}>Portée</FieldLabel>
 						<Select
 							value={scope}
 							onValueChange={(next) => setScope(next as keyof typeof SCOPES)}

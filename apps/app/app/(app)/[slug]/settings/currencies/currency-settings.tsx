@@ -39,16 +39,16 @@ import { useTRPC } from "@/lib/trpc/client";
 const CELL = "px-3 py-2.5 align-middle";
 
 const RATE_COLUMNS: SimpleTableColumn[] = [
-	{ id: "currency", header: "Currency" },
+	{ id: "currency", header: "Devise" },
 	{ id: "rate", header: "Rate", width: "w-32", align: "right" },
 	{ id: "source", header: "Source", width: "w-28" },
-	{ id: "asOf", header: "As of", width: "w-24", align: "right" },
+	{ id: "asOf", header: "Au", width: "w-24", align: "right" },
 	{ id: "actions", srLabel: "Actions", width: "w-20" },
 ];
 
 const USAGE_COLUMNS: SimpleTableColumn[] = [
-	{ id: "currency", header: "Currency" },
-	{ id: "deals", header: "Deals", width: "w-20", align: "right" },
+	{ id: "currency", header: "Devise" },
+	{ id: "deals", header: "Opportunités", width: "w-20", align: "right" },
 	{ id: "convertible", header: "Convertible", width: "w-32", align: "right" },
 ];
 
@@ -133,7 +133,7 @@ export function CurrencySettings() {
 		<div className="flex flex-col gap-6">
 			<Card>
 				<CardHeader>
-					<CardTitle>Reporting currency</CardTitle>
+					<CardTitle>Devise de référence</CardTitle>
 					<CardDescription>
 						Every total, chart and average in the CRM is expressed in this
 						currency. Each deal keeps the currency it was sold in.
@@ -142,7 +142,7 @@ export function CurrencySettings() {
 
 				<CardContent>
 					<Field>
-						<FieldLabel htmlFor={baseId}>Report totals in</FieldLabel>
+						<FieldLabel htmlFor={baseId}>Afficher les totaux en</FieldLabel>
 						<Select
 							value={reportingCurrency}
 							disabled={busy}
@@ -170,7 +170,7 @@ export function CurrencySettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Exchange rates</CardTitle>
+					<CardTitle>Taux de change</CardTitle>
 					<CardDescription>
 						How many {reportingCurrency} one unit of each currency buys. Fetched
 						daily from open.er-api.com; a rate you enter here wins.
@@ -202,14 +202,14 @@ export function CurrencySettings() {
 						}}
 					>
 						<Field className="w-48">
-							<FieldLabel htmlFor={rateCurrencyId}>Currency</FieldLabel>
+							<FieldLabel htmlFor={rateCurrencyId}>Devise</FieldLabel>
 							<Select
 								value={draftCurrency}
 								disabled={busy}
 								onValueChange={setDraftCurrency}
 							>
 								<SelectTrigger id={rateCurrencyId} className="w-full">
-									<SelectValue placeholder="Pick one" />
+									<SelectValue placeholder="Choisissez-en un" />
 								</SelectTrigger>
 								<SelectContent>
 									{CURRENCIES.filter(
@@ -249,7 +249,7 @@ export function CurrencySettings() {
 
 				{rates.length === 0 ? (
 					<CardTableEmpty>
-						No rates yet. Refresh to fetch them, or enter one by hand.
+						Aucun taux. Actualisez pour les récupérer, ou saisissez-en un.
 					</CardTableEmpty>
 				) : (
 					<SimpleTable columns={RATE_COLUMNS}>
@@ -286,7 +286,7 @@ export function CurrencySettings() {
 												removeRate.mutate({ currency: rate.currency })
 											}
 										>
-											Remove
+											Retirer
 										</Button>
 									) : null}
 								</TableCell>
@@ -298,7 +298,7 @@ export function CurrencySettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Currencies in use</CardTitle>
+					<CardTitle>Devises utilisées</CardTitle>
 					<CardDescription>
 						{unconverted.count === 0
 							? "Every deal with an amount can be converted into the reporting currency."
@@ -313,7 +313,9 @@ export function CurrencySettings() {
 				</CardHeader>
 
 				{inUse.length === 0 ? (
-					<CardTableEmpty>No deals have an amount yet.</CardTableEmpty>
+					<CardTableEmpty>
+						Aucune opportunité n'a encore de montant.
+					</CardTableEmpty>
 				) : (
 					<SimpleTable columns={USAGE_COLUMNS}>
 						{inUse.map((row) => (
@@ -335,9 +337,13 @@ export function CurrencySettings() {
 								</TableCell>
 								<TableCell className={`${CELL} text-right`}>
 									{row.convertible ? (
-										<StatusIndicator size="sm" tone="success" label="Yes" />
+										<StatusIndicator size="sm" tone="success" label="Oui" />
 									) : (
-										<StatusIndicator size="sm" tone="error" label="No rate" />
+										<StatusIndicator
+											size="sm"
+											tone="error"
+											label="Aucun taux"
+										/>
 									)}
 								</TableCell>
 							</SimpleTableRow>

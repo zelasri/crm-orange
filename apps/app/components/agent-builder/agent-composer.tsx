@@ -86,7 +86,7 @@ type PendingSubmission = {
 const CREATE_AGENT_COMMAND = {
 	commandType: "CREATE_AGENT" as const,
 	invocation: "/Create agent",
-	label: "Create agent",
+	label: "Créer l'agent",
 };
 
 type ComposerCommand = typeof CREATE_AGENT_COMMAND;
@@ -547,8 +547,8 @@ export function AgentComposer({
 								{state.attachmentsReading ? "Preparing attachments" : "Sending"}
 							</span>
 						}
-						successLabel={<span className="sr-only">Sent</span>}
-						errorLabel={<span className="sr-only">Send failed</span>}
+						successLabel={<span className="sr-only">Envoyé</span>}
+						errorLabel={<span className="sr-only">Échec de l'envoi</span>}
 					>
 						<Icon icon={ArrowUp} />
 					</AsyncButtonContent>
@@ -610,7 +610,7 @@ function ComposerEditor({
 			ref={editorRef}
 			role="textbox"
 			tabIndex={disabled ? -1 : 0}
-			aria-label="Message the agent builder"
+			aria-label="Écrire au constructeur d'agents"
 			aria-multiline="true"
 			aria-disabled={disabled}
 			data-empty={state.draft.length === 0 && state.anchors.length === 0}
@@ -1253,7 +1253,7 @@ function ResourcePicker({
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					aria-label="Tag CRM records and integrations"
+					aria-label="Taguer enregistrements et intégrations"
 					disabled={disabled}
 				>
 					<Icon icon={Add} />
@@ -1270,8 +1270,8 @@ function ResourcePicker({
 									value: event.target.value,
 								})
 							}
-							placeholder="Search CRM"
-							aria-label="Search CRM"
+							placeholder="Rechercher dans le CRM"
+							aria-label="Rechercher dans le CRM"
 							disabled={disabled}
 						/>
 						<InputGroupAddon>
@@ -1303,7 +1303,7 @@ function ResourcePicker({
 					})}
 					<SkeletonSwap
 						loading={loading}
-						label="CRM records"
+						label="Enregistrements du CRM"
 						skeleton={<ResourceResultsSkeleton />}
 					>
 						{resources.map((resource) => (
@@ -1318,7 +1318,7 @@ function ResourcePicker({
 						))}
 						{ready && connectedGoogle.length === 0 && resources.length === 0 ? (
 							<p className="px-3 py-5 text-center text-muted-foreground text-xs">
-								No matching records.
+								Aucun enregistrement correspondant.
 							</p>
 						) : null}
 					</SkeletonSwap>
@@ -1380,7 +1380,7 @@ function AttachmentPicker({
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				aria-label="Attach files"
+				aria-label="Joindre des fichiers"
 				disabled={disabled}
 				onClick={() => input.current?.click()}
 			>
@@ -1414,7 +1414,7 @@ function CommandPicker({
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					aria-label="Open slash commands"
+					aria-label="Ouvrir les commandes"
 					disabled={disabled}
 					className="font-mono text-sm"
 				>

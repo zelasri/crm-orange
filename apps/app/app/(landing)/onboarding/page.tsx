@@ -5,7 +5,7 @@ import { requireMailboxAccess } from "@/lib/session";
 import { OnboardingForm } from "./onboarding-form";
 
 export const metadata: Metadata = {
-	title: "Set up",
+	title: "Configurer",
 };
 
 export const instant = false;
@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
 	return (
 		<AuthShell>
 			<AuthHeading
-				title="Tell us about your company"
+				title="Parlez-nous de votre entreprise"
 				description="Two things, once. The name is what the CRM calls you; the website is how the agent learns what you sell."
 			/>
 

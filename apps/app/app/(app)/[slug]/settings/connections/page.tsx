@@ -10,7 +10,7 @@ import { requireSession } from "@/lib/session";
 import { getServerQueryClient, getServerTrpc } from "@/lib/trpc/server";
 import { AddConnectionDialog } from "./add-connection-dialog";
 
-export const metadata: Metadata = { title: "Connections" };
+export const metadata: Metadata = { title: "Connexions" };
 
 export default function ConnectionsSettingsPage(
 	props: PageProps<"/[slug]/settings/connections">,
@@ -40,7 +40,7 @@ async function ConnectionsSettingsPageContent({
 			? [
 					{
 						name: "Google Workspace",
-						status: "Connected",
+						status: "Connecté",
 						bringsIn: "Emails, meetings and the people on them",
 						sends: "Nothing yet",
 						href: `/${slug}/settings/connections/google`,
@@ -54,7 +54,7 @@ async function ConnectionsSettingsPageContent({
 						name: "Slack",
 						status: slack.workspace
 							? `Connected to ${slack.workspace}`
-							: "Connected",
+							: "Connecté",
 						bringsIn: "Workspace members and channels the app has joined",
 						sends: "Messages to approved channels and people",
 						href: `/${slug}/settings/connections/slack`,
@@ -66,7 +66,7 @@ async function ConnectionsSettingsPageContent({
 			? [
 					{
 						name: "Microsoft 365",
-						status: "Connected",
+						status: "Connecté",
 						bringsIn: "Outlook email and the people on it",
 						sends: "Nothing yet",
 						href: `/${slug}/settings/connections/microsoft`,
@@ -83,7 +83,7 @@ async function ConnectionsSettingsPageContent({
 					<header className="flex items-start justify-between gap-4 px-(--spacing-block-inline)">
 						<div className="flex flex-col gap-2">
 							<h1 className="font-medium text-2xl tracking-tight">
-								Connections
+								Connexions
 							</h1>
 							<p className="max-w-2xl text-muted-foreground text-sm">
 								Where your CRM gets its information, and what it is allowed to
@@ -92,7 +92,7 @@ async function ConnectionsSettingsPageContent({
 						</div>
 						<Button asChild variant="outline">
 							<Link href={`/${slug}/settings/connections?add=1`}>
-								Add connection
+								Ajouter une connexion
 							</Link>
 						</Button>
 					</header>
@@ -106,7 +106,7 @@ async function ConnectionsSettingsPageContent({
 				<div className="mx-auto flex w-full max-w-(--container-narrow) flex-1 flex-col justify-center gap-(--spacing-page-gap) text-center">
 					<div className="flex flex-col gap-2 px-(--spacing-block-inline)">
 						<h1 className="font-medium text-2xl tracking-tight">
-							Nothing is connected yet
+							Rien n'est encore connecté
 						</h1>
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							Right now every deal, contact and note has to be typed in by hand.
@@ -118,19 +118,19 @@ async function ConnectionsSettingsPageContent({
 						<StarterRow
 							logo={GoogleLogo}
 							name="Google Workspace"
-							description="File email and meetings against the right company"
+							description="Classer e-mails et rendez-vous sur la bonne entreprise"
 							href={`/${slug}/settings/connections/google`}
 						/>
 						<StarterRow
 							logo={SlackLogo}
 							name="Slack"
-							description="Let deployed agents notify approved channels and people"
+							description="Permettre aux agents déployés de notifier les canaux et personnes approuvés"
 							href={`/${slug}/settings/connections/slack`}
 						/>
 						<StarterRow
 							logo={MicrosoftLogo}
 							name="Microsoft 365"
-							description="File Outlook email against the right company"
+							description="Classer les e-mails Outlook sur la bonne entreprise"
 							href={`/${slug}/settings/connections/microsoft`}
 						/>
 					</div>
@@ -140,7 +140,7 @@ async function ConnectionsSettingsPageContent({
 							className="font-medium text-foreground underline underline-offset-4"
 							href={`/${slug}/settings/connections?add=1`}
 						>
-							Browse all connections
+							Voir toutes les connexions
 						</Link>
 					</p>
 				</div>
@@ -186,12 +186,12 @@ function ConnectionCard({
 					{status}
 				</p>
 				<Button asChild size="sm" variant="outline">
-					<Link href={href}>Manage</Link>
+					<Link href={href}>Gérer</Link>
 				</Button>
 			</div>
 			<div className="flex flex-col gap-2 pl-8 text-sm">
-				<CapabilityRow label="Brings in" value={bringsIn} />
-				<CapabilityRow label="Sends" value={sends} />
+				<CapabilityRow label="Importe" value={bringsIn} />
+				<CapabilityRow label="Envoie" value={sends} />
 			</div>
 		</section>
 	);
@@ -225,7 +225,7 @@ function StarterRow({
 				<p className="text-muted-foreground text-xs">{description}</p>
 			</div>
 			<Button asChild variant="outline" size="sm">
-				<Link href={href}>Connect</Link>
+				<Link href={href}>Connecter</Link>
 			</Button>
 		</div>
 	);

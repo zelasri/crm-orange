@@ -26,17 +26,17 @@ import { useTRPC } from "@/lib/trpc/client";
 const TOGGLES = [
 	{
 		flag: "cookieSubdomains",
-		label: "Limit cookies to subdomains",
+		label: "Limiter les cookies aux sous-domaines",
 		hint: "Set the cookie on the exact host that served the page, never on the parent domain",
 	},
 	{
 		flag: "secureCookies",
-		label: "Use secure cookies only",
+		label: "Utiliser uniquement des cookies sécurisés",
 		hint: "Send the cookie over HTTPS and drop it on plain HTTP",
 	},
 	{
 		flag: "honourDnt",
-		label: "Honour Do Not Track",
+		label: "Respecter Do Not Track",
 		hint: "Record nothing at all when the browser asks not to be tracked",
 	},
 ] as const;
@@ -75,7 +75,7 @@ export function TrackingCookies() {
 			<CardHeader>
 				<CardTitle>Cookies</CardTitle>
 				<CardDescription>
-					How a returning visitor is recognised.
+					Comment un visiteur de retour est reconnu.
 				</CardDescription>
 			</CardHeader>
 
@@ -107,7 +107,7 @@ export function TrackingCookies() {
 				))}
 
 				<Field>
-					<FieldLabel htmlFor={lifetimeId}>Cookie lifetime</FieldLabel>
+					<FieldLabel htmlFor={lifetimeId}>Durée de vie du cookie</FieldLabel>
 					<Select
 						value={String(cookieDays)}
 						disabled={busy}

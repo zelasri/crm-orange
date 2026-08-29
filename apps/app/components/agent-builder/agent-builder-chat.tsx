@@ -682,7 +682,7 @@ function SharedAgentChat({
 				<h1 className="min-w-0 flex-1 truncate font-medium text-sm">
 					{conversation.agent?.name ?? conversation.title ?? "Agent builder"}
 				</h1>
-				<span className="text-muted-foreground text-xs">Read-only</span>
+				<span className="text-muted-foreground text-xs">Lecture seule</span>
 			</header>
 
 			<MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
@@ -766,7 +766,7 @@ function ChatHeader({
 			<div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
 				<h1 className="truncate font-medium text-sm">{title}</h1>
 				<span className="hidden shrink-0 text-muted-foreground text-xs sm:inline">
-					Private
+					Privé
 				</span>
 				{working ? (
 					<span className="flex shrink-0 items-center gap-2 text-muted-foreground text-xs">
@@ -775,15 +775,15 @@ function ChatHeader({
 							className="size-3.5 animate-spin text-ring"
 							motion="none"
 						/>
-						<span className="sr-only">Working in background</span>
+						<span className="sr-only">Travail en arrière-plan</span>
 						<span aria-hidden="true" className="hidden sm:inline">
-							Working in background
+							Travail en arrière-plan
 						</span>
 					</span>
 				) : null}
 			</div>
 			<Button asChild variant="ghost" size="icon-sm">
-				<Link href={workspaceUrl("/chat")} aria-label="Start a new chat">
+				<Link href={workspaceUrl("/chat")} aria-label="Démarrer une discussion">
 					<Icon icon={Add} />
 				</Link>
 			</Button>
@@ -835,12 +835,12 @@ function UserSubmission({
 				{response ? (
 					<div className="flex items-center gap-1.5 text-muted-foreground text-xs">
 						<Icon icon={Reply} className="size-3.5" />
-						<span>Answer to follow-up</span>
+						<span>Réponse à la relance</span>
 					</div>
 				) : null}
 				{submission.commandType === "CREATE_AGENT" ? (
 					<div className="flex flex-wrap gap-1">
-						<ChatCommandChip label="Create agent" icon={Application} />
+						<ChatCommandChip label="Créer l'agent" icon={Application} />
 					</div>
 				) : null}
 				<p className="wrap-break-word">{text}</p>
@@ -898,7 +898,7 @@ function AssistantMessage({
 						<Reasoning
 							key={item.id}
 							isStreaming={item.streaming}
-							label="Reasoning"
+							label="Raisonnement"
 						>
 							<Markdown className="wrap-break-word leading-5">
 								{item.text}
@@ -964,7 +964,7 @@ function FollowUpTranscriptItem({
 	return (
 		<div className="w-full max-w-sm border-ring/50 border-l-2 bg-muted/40 px-3 py-2.5">
 			<div className="flex items-center justify-between gap-3 text-xs">
-				<span className="font-medium">Follow-up</span>
+				<span className="font-medium">Relance</span>
 				<span className="text-muted-foreground">
 					{answered ? "Answered" : "Waiting for your answer"}
 				</span>
@@ -982,7 +982,7 @@ function CopyResponseAction({ markdown }: { markdown: string }) {
 			<Button
 				variant="ghost"
 				size="icon-xs"
-				aria-label="Copy response as Markdown"
+				aria-label="Copier la réponse en Markdown"
 				onClick={() => {
 					void navigator.clipboard.writeText(markdown);
 					toast.success("Response copied as Markdown.");
@@ -1025,7 +1025,7 @@ function ResponseActions({
 			<Button
 				variant="ghost"
 				size="icon-xs"
-				aria-label="Copy response as Markdown"
+				aria-label="Copier la réponse en Markdown"
 				onClick={() => {
 					void navigator.clipboard.writeText(markdown);
 					toast.success("Response copied as Markdown.");
@@ -1036,7 +1036,7 @@ function ResponseActions({
 			<Button
 				variant="ghost"
 				size="icon-xs"
-				aria-label="Rate response helpful"
+				aria-label="Réponse utile"
 				aria-pressed={rating === "UP"}
 				className={cn(rating === "UP" && "bg-muted text-foreground")}
 				onClick={() => choose("UP")}
@@ -1046,7 +1046,7 @@ function ResponseActions({
 			<Button
 				variant="ghost"
 				size="icon-xs"
-				aria-label="Rate response not helpful"
+				aria-label="Réponse inutile"
 				aria-pressed={rating === "DOWN"}
 				className={cn(rating === "DOWN" && "bg-muted text-foreground")}
 				onClick={() => choose("DOWN")}
@@ -1090,13 +1090,16 @@ function BuildingAgentCard({
 			<div className="overflow-hidden rounded-lg border bg-card">
 				<div className="flex items-center gap-2 px-4 pt-4">
 					<span className="min-w-0 flex-1 font-medium text-sm">
-						Building the agent
+						Construction de l'agent
 					</span>
 					<span className="shrink-0 font-mono text-muted-foreground text-xs">
 						{completed} of 4
 					</span>
 				</div>
-				<ol className="flex flex-col gap-1 p-3" aria-label="Agent creation">
+				<ol
+					className="flex flex-col gap-1 p-3"
+					aria-label="Création de l'agent"
+				>
 					{BUILDER_STEPS.map((label, index) => {
 						const done = index < completed;
 						const active =
@@ -1163,7 +1166,7 @@ function BuildingAgentCard({
 				</ol>
 				<footer className="flex items-center gap-2 border-t bg-muted px-4 py-3">
 					<p className="min-w-0 flex-1 text-pretty text-muted-foreground text-xs">
-						Runs in the background
+						S'exécute en arrière-plan
 					</p>
 					<Button
 						variant="outline"
@@ -1178,7 +1181,7 @@ function BuildingAgentCard({
 							successLabel="Stopping"
 							errorLabel="Try again"
 						>
-							Stop
+							Arrêter
 						</AsyncButtonContent>
 					</Button>
 				</footer>
@@ -1235,7 +1238,7 @@ function BuilderFailureCard({
 						status={retrying ? "pending" : "idle"}
 						pendingLabel="Retrying"
 					>
-						Try again
+						Réessayer
 					</AsyncButtonContent>
 				</Button>
 			) : null}
@@ -1262,14 +1265,14 @@ function ReviewAgentCard({
 	return (
 		<div className="flex flex-col gap-5">
 			<p className="max-w-[640px] text-pretty text-sm leading-5">
-				Your private draft is ready to review.
+				Votre brouillon privé est prêt à être relu.
 			</p>
 			<AgentCardShell name={manifest.name ?? agent.name} status="Private">
 				<div className="flex flex-col gap-2 p-4">
-					<ReviewRow label="When" value={manifest.trigger} />
-					<ReviewRow label="Find" value={manifest.looksAt} />
-					<ReviewRow label="Then" value={manifest.action} />
-					<ReviewRow label="Scope">
+					<ReviewRow label="Quand" value={manifest.trigger} />
+					<ReviewRow label="Trouver" value={manifest.looksAt} />
+					<ReviewRow label="Ensuite" value={manifest.action} />
+					<ReviewRow label="Portée">
 						<AgentScopeBadges
 							scopes={manifest.access}
 							fallback="Bounded CRM read access"
@@ -1282,7 +1285,7 @@ function ReviewAgentCard({
 							href={workspaceUrl(`/agents/${agent.id}`)}
 							transitionTypes={["nav-forward"]}
 						>
-							View details
+							Voir les détails
 							<Icon icon={ArrowRight} data-icon="inline-end" />
 						</Link>
 					</Button>
@@ -1399,7 +1402,7 @@ function DeployedAgentCard({
 			<AgentCardShell name={agent.name} status="Live">
 				<div className="flex flex-col gap-2 p-4">
 					<ReviewRow
-						label="Trigger"
+						label="Déclencheur"
 						value={
 							nextRun ? (
 								<LocalDateTime
@@ -1416,8 +1419,14 @@ function DeployedAgentCard({
 							)
 						}
 					/>
-					<ReviewRow label="Runs in" value="Eve runtime · isolated sandbox" />
-					<ReviewRow label="Owner" value={`Team · ${agent.createdBy.name}`} />
+					<ReviewRow
+						label="S'exécute dans"
+						value="Eve runtime · isolated sandbox"
+					/>
+					<ReviewRow
+						label="Responsable"
+						value={`Team · ${agent.createdBy.name}`}
+					/>
 				</div>
 				<AgentCardFooter note="The chat stays private. The agent is team-owned.">
 					<div className="flex items-center gap-2">
@@ -1435,12 +1444,12 @@ function DeployedAgentCard({
 								errorLabel="Try again"
 							>
 								<Icon icon={Play} data-icon="inline-start" />
-								Run now
+								Exécuter maintenant
 							</AsyncButtonContent>
 						</Button>
 						<Button asChild size="sm">
 							<Link href={workspaceUrl(`/agents/${agent.id}`)}>
-								Open agent
+								Ouvrir l'agent
 								<Icon icon={ArrowRight} data-icon="inline-end" />
 							</Link>
 						</Button>
@@ -1450,7 +1459,7 @@ function DeployedAgentCard({
 
 			<div>
 				<p className="flex h-7 items-center text-muted-foreground text-sm">
-					Suggested follow-ups
+					Relances suggérées
 				</p>
 				{["Add another teammate to the notification"].map((suggestion) => (
 					<button
@@ -1476,12 +1485,12 @@ function ChatUnavailable() {
 	return (
 		<main className="flex flex-1 items-center justify-center p-8">
 			<div className="max-w-md text-center">
-				<h1 className="font-medium text-lg">Chat unavailable</h1>
+				<h1 className="font-medium text-lg">Discussion indisponible</h1>
 				<p className="mt-2 text-muted-foreground text-sm">
-					This chat does not exist or you do not have access to it.
+					Cette discussion n'existe pas ou vous n'y avez pas accès.
 				</p>
 				<Button asChild variant="outline" className="mt-5">
-					<Link href={workspaceUrl("/chat")}>Start a new chat</Link>
+					<Link href={workspaceUrl("/chat")}>Démarrer une discussion</Link>
 				</Button>
 			</div>
 		</main>

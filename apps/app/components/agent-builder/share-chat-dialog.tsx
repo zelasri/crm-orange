@@ -109,7 +109,7 @@ export function ShareChatDialog({
 		>
 			<DialogTrigger asChild>
 				<Button variant="outline" size="sm">
-					Share chat
+					Partager la discussion
 				</Button>
 			</DialogTrigger>
 			<DialogContent
@@ -118,7 +118,7 @@ export function ShareChatDialog({
 			>
 				<DialogHeader className="relative gap-1 border-b p-5 pr-14">
 					<DialogTitle className="font-semibold text-sm">
-						Share chat
+						Partager la discussion
 					</DialogTitle>
 					<DialogDescription>{title}</DialogDescription>
 					<DialogClose asChild>
@@ -128,7 +128,7 @@ export function ShareChatDialog({
 							className="absolute top-4 right-4"
 						>
 							<Icon icon={Close} />
-							<span className="sr-only">Close</span>
+							<span className="sr-only">Fermer</span>
 						</Button>
 					</DialogClose>
 				</DialogHeader>
@@ -147,21 +147,21 @@ export function ShareChatDialog({
 							className="flex items-center justify-between gap-3 py-4"
 						>
 							<p className="text-muted-foreground text-sm">
-								Sharing status could not be loaded.
+								Le statut de partage n'a pas pu être chargé.
 							</p>
 							<Button
 								variant="outline"
 								size="sm"
 								onClick={() => status.refetch()}
 							>
-								Try again
+								Réessayer
 							</Button>
 						</div>
 					) : (
 						<>
 							<ShareChoice
 								selected={shared === false}
-								label="Only you"
+								label="Vous seul"
 								disabled={createAction.pending || revokeAction.pending}
 								onSelect={() => {
 									if (shared || status.data.enabled) {
@@ -173,7 +173,7 @@ export function ShareChatDialog({
 							/>
 							<ShareChoice
 								selected={shared === true}
-								label="Anyone in Comp AI with the link"
+								label="Toute personne disposant du lien"
 								detail="Read-only"
 								disabled={createAction.pending || revokeAction.pending}
 								onSelect={() => {
@@ -220,7 +220,8 @@ export function ShareChatDialog({
 							) : null}
 
 							<p className="text-muted-foreground text-xs">
-								Sharing this chat does not change who can edit or run the agent.
+								Partager cette discussion ne change pas qui peut modifier ou
+								exécuter l'agent.
 							</p>
 						</>
 					)}
@@ -239,15 +240,15 @@ export function ShareChatDialog({
 							successLabel="Revoked"
 							errorLabel="Try again"
 						>
-							Revoke link
+							Révoquer le lien
 						</AsyncButtonContent>
 					</Button>
 					<div className="flex gap-3">
 						<DialogClose asChild>
-							<Button variant="outline">Cancel</Button>
+							<Button variant="outline">Annuler</Button>
 						</DialogClose>
 						<DialogClose asChild>
-							<Button>Done</Button>
+							<Button>Terminé</Button>
 						</DialogClose>
 					</div>
 				</DialogFooter>

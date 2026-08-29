@@ -82,7 +82,7 @@ async function SlackConnectionPageContent({
 					<SlackLogo className="size-6" />
 					<h1 className="font-medium text-xl">Slack</h1>
 					<span className="ml-auto text-muted-foreground text-sm">
-						Not connected
+						Non connecté
 					</span>
 				</div>
 				<p className="text-muted-foreground text-sm leading-relaxed">
@@ -93,11 +93,11 @@ async function SlackConnectionPageContent({
 			</header>
 			<SlackScopeGroups
 				groups={groupScopes([...SLACK_REQUESTED_SCOPES])}
-				title="What you are handing over"
+				title="Ce que vous transmettez"
 				withheld={[]}
 			/>
 			<PlainList
-				title="What it will never do"
+				title="Ce qu'il ne fera jamais"
 				items={never}
 				icon={Close}
 				tone="text-muted-foreground"
@@ -116,7 +116,7 @@ async function SlackConnectionPageContent({
 			<section className="flex flex-col gap-3 px-(--spacing-block-inline)">
 				<div>
 					<h2 className="font-medium text-sm">
-						Afterwards, most teams start with one of these
+						Ensuite, la plupart des équipes commencent par ceci
 					</h2>
 					<p className="text-muted-foreground text-xs">
 						Suggestions, not settings. None of them exist until you pick one and
@@ -188,7 +188,7 @@ function ConnectedSlack({
 					<SlackLogo className="size-6" />
 					<h1 className="font-medium text-xl">Slack</h1>
 					<span className="ml-auto text-muted-foreground text-sm">
-						{status.workspace ?? "Connected"}
+						{status.workspace ?? "Connecté"}
 					</span>
 					<SlackDisconnectButton
 						canManage={status.canManage}
@@ -204,26 +204,26 @@ function ConnectedSlack({
 			<MissingGrant missing={missing} slug={slug} />
 			<SlackScopeGroups
 				groups={groupScopes(status.scopes)}
-				title="What this workspace granted"
+				title="Ce que cet espace a accordé"
 				withheld={missing.map(toLine)}
 			/>
 			<SlackChannels />
 			<section className="flex flex-col gap-3 border-y px-(--spacing-block-inline) py-5">
 				<div className="flex items-end justify-between gap-4">
 					<div>
-						<h2 className="font-medium text-sm">Agents that use Slack</h2>
+						<h2 className="font-medium text-sm">Agents qui utilisent Slack</h2>
 						<p className="text-muted-foreground text-xs">
-							Built in chat, not here. Open one to change it.
+							Créé dans le chat, pas ici. Ouvrez-en un pour le modifier.
 						</p>
 					</div>
 					<NewAgentDialog>
-						<Button size="sm">New agent</Button>
+						<Button size="sm">Nouvel agent</Button>
 					</NewAgentDialog>
 				</div>
 				<div className="flex flex-col divide-y rounded-lg border">
 					{agents.length === 0 ? (
 						<p className="px-(--spacing-block-inline) py-4 text-muted-foreground text-sm">
-							No deployed agents use Slack yet.
+							Aucun agent déployé n'utilise Slack.
 						</p>
 					) : null}
 					{agents.map(
@@ -257,7 +257,7 @@ function ConnectedSlack({
 						className="px-(--spacing-block-inline) py-4 font-medium text-sm hover:bg-muted/50"
 						href={`/${slug}/chat`}
 					>
-						Describe another agent in chat
+						Décrivez un autre agent dans le chat
 					</Link>
 				</div>
 			</section>
@@ -269,7 +269,7 @@ function ConnectedSlack({
 				</p>
 				<Button asChild variant="outline" size="sm">
 					<Link href={`/${slug}/settings/connections/slack/people`}>
-						Review
+						Examiner
 					</Link>
 				</Button>
 			</div>
@@ -300,7 +300,7 @@ function MissingGrant({
 						: `Slack held back ${missing.length} permission${missing.length === 1 ? "" : "s"}`}
 				</AlertTitle>
 				<AlertDescription>
-					<span>Reconnect to ask again. You lose nothing.</span>
+					<span>Reconnectez-vous pour redemander. Vous ne perdez rien.</span>
 					<ul className="mt-2 flex flex-col gap-1.5">
 						{missing.map((entry) => (
 							<li className="flex items-start gap-2" key={entry.scope}>
