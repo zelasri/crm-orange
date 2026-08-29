@@ -6,6 +6,7 @@ import * as agents from "./agents";
 import * as builderQuestion from "./builder-question";
 import * as eveStream from "./eve-stream";
 import * as eveTool from "./eve-tool";
+import * as phoneMa from "./phone-ma";
 import * as slack from "./slack";
 
 export const schemas = {
@@ -16,6 +17,7 @@ export const schemas = {
 	builderQuestion,
 	eveStream,
 	eveTool,
+	phoneMa,
 	slack,
 } as const;
 
@@ -57,6 +59,8 @@ export type {
 	EveToolOutput,
 } from "./eve-tool";
 export type { AuthTest, JoinPayload, OauthAccess, Reply } from "./slack";
+
+export { normaliseMoroccanPhone } from "./phone-ma";
 
 export class InvalidInput extends Error {
 	override readonly name = "InvalidInput";
