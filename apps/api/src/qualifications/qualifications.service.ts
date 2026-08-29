@@ -1,4 +1,5 @@
 import type { Db } from "@crm/db";
+import { readReportingCurrency } from "@crm/db/settings";
 import { requiredSubscriptionDocuments } from "@crm/validation";
 import {
 	BadRequestException,
@@ -58,6 +59,8 @@ export class QualificationsService {
 
 		if (!contact) throw new NotFoundException("Ce contact n'existe pas.");
 
+		const currency = await readReportingCurrency(this.db);
+
 		const updated = await this.db.$transaction(async (tx) => {
 			let companyId = contact.companyId;
 
@@ -79,6 +82,7 @@ export class QualificationsService {
 					name: name.replace(/\s+/g, " ").trim(),
 					companyId,
 					ownerId,
+					currency,
 					contacts: { create: { contactId: row.contactId } },
 				},
 				select: { id: true },

@@ -114,6 +114,7 @@ describe("QualificationsService", () => {
 		expect(done.completedAt).not.toBeNull();
 		expect(contact.lifecycleStatus).toBe("QUALIFIED");
 		expect(deal.stage).toBe("DEMO_BOOKED");
+		expect(deal.currency).toBe("MAD");
 		expect(deal.companyId).toBe(INDIVIDUALS_COMPANY_ID);
 	});
 
