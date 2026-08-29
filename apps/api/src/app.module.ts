@@ -18,6 +18,7 @@ import { CurrencyModule } from "./currency/currency.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
 import { DatabaseModule } from "./database/database.module";
 import { DealsModule } from "./deals/deals.module";
+import { DocumentsModule } from "./documents/documents.module";
 import { EnrichmentModule } from "./enrichment/enrichment.module";
 import { FieldsModule } from "./fields/fields.module";
 import { GoogleModule } from "./google/google.module";
@@ -65,6 +66,7 @@ import { WorkspaceModule } from "./workspace/workspace.module";
 		FieldsModule,
 		LeadsModule,
 		QualificationsModule,
+		DocumentsModule,
 		ActivitiesModule,
 		AgentModule,
 		EnrichmentModule,

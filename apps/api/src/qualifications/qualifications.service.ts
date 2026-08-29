@@ -1,4 +1,5 @@
 import type { Db } from "@crm/db";
+import { requiredSubscriptionDocuments } from "@crm/validation";
 import {
 	BadRequestException,
 	Injectable,
@@ -81,6 +82,13 @@ export class QualificationsService {
 					contacts: { create: { contactId: row.contactId } },
 				},
 				select: { id: true },
+			});
+
+			await tx.subscriptionDocument.createMany({
+				data: requiredSubscriptionDocuments(row.customerType).map((type) => ({
+					dealId: deal.id,
+					type,
+				})),
 			});
 
 			await tx.contact.update({

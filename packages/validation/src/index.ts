@@ -8,6 +8,7 @@ import * as eveStream from "./eve-stream";
 import * as eveTool from "./eve-tool";
 import * as phoneMa from "./phone-ma";
 import * as slack from "./slack";
+import * as subscriptionDocuments from "./subscription-documents";
 
 export const schemas = {
 	activityMeta,
@@ -19,6 +20,7 @@ export const schemas = {
 	eveTool,
 	phoneMa,
 	slack,
+	subscriptionDocuments,
 } as const;
 
 export type { ActivityMeta, ActivityMetaFields } from "./activity-meta";
@@ -58,9 +60,13 @@ export type {
 	EveToolOutcome,
 	EveToolOutput,
 } from "./eve-tool";
-export type { AuthTest, JoinPayload, OauthAccess, Reply } from "./slack";
-
 export { normaliseMoroccanPhone } from "./phone-ma";
+export type { AuthTest, JoinPayload, OauthAccess, Reply } from "./slack";
+export type {
+	SubscriptionCustomerType,
+	SubscriptionDocumentType,
+} from "./subscription-documents";
+export { requiredSubscriptionDocuments } from "./subscription-documents";
 
 export class InvalidInput extends Error {
 	override readonly name = "InvalidInput";
