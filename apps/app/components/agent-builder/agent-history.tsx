@@ -303,8 +303,8 @@ function ExpandedRun({ run }: { run: RunRow }) {
 				)}
 				{run.eventsTruncated ? (
 					<div className="flex min-h-9 items-center border-t px-4 py-2 text-warning text-xs sm:px-5">
-						Showing the first {events.length} of {run.totalEvents} steps. This
-						run is too long to display in full.
+						Affichage des {events.length} premières étapes sur {run.totalEvents}
+						. Cette exécution est trop longue pour être affichée en entier.
 					</div>
 				) : null}
 			</div>

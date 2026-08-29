@@ -34,10 +34,10 @@ export function TablePagination({
 				{loading && <Spinner />}
 				{meta ??
 					(total === 0
-						? "No results"
-						: `Showing ${numberFormat.format(rangeStart)}–${numberFormat.format(
+						? "Aucun résultat"
+						: `${numberFormat.format(rangeStart)}–${numberFormat.format(
 								rangeEnd,
-							)} of ${numberFormat.format(total)}`)}
+							)} sur ${numberFormat.format(total)}`)}
 			</span>
 			{totalPages > 1 && (
 				<div className="flex items-center gap-2">
