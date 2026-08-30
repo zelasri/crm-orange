@@ -464,6 +464,9 @@ function DealQualificationSection({
 						<EmptyCellValue />
 					)}
 				</DetailSheetProperty>
+				<DetailSheetProperty label="Intention">
+					{qualification.intent ?? <EmptyCellValue />}
+				</DetailSheetProperty>
 				{qualification.notes ? (
 					<DetailSheetProperty label="Notes" wide>
 						{qualification.notes}
