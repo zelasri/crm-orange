@@ -30,7 +30,7 @@ export function SetupPromptButton({ location }: { location: CtaLocation }) {
 			variant="outline"
 			size="xl"
 			onClick={copy}
-			aria-label="Copy the setup prompt"
+			aria-label="Copier l'invite de configuration"
 		>
 			<ClaudeLogo data-icon="inline-start" className="size-4" />
 			{copied ? "Copied to clipboard" : "Copy the setup prompt"}

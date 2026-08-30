@@ -11,7 +11,6 @@ import {
 	CardTitle,
 } from "@crm/ui/components/card";
 import { CardTableEmpty } from "@crm/ui/components/card-table";
-import { EmptyCellValue } from "@crm/ui/components/empty-cell";
 import { Field, FieldDescription, FieldLabel } from "@crm/ui/components/field";
 import { Input } from "@crm/ui/components/input";
 import {
@@ -29,27 +28,28 @@ import {
 import { Spinner } from "@crm/ui/components/spinner";
 import { StatusIndicator } from "@crm/ui/components/status-indicator";
 import { TableCell } from "@crm/ui/components/table";
-import { formatCount, relativeTimeFromIso } from "@crm/ui/lib/format";
+import { formatCount } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { LocalRelativeTime } from "@/components/local-date-time";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 
 const CELL = "px-3 py-2.5 align-middle";
 
 const RATE_COLUMNS: SimpleTableColumn[] = [
-	{ header: "Currency" },
-	{ header: "Rate", width: "w-32", align: "right" },
-	{ header: "Source", width: "w-28" },
-	{ header: "As of", width: "w-24", align: "right" },
-	{ srLabel: "Actions", width: "w-20" },
+	{ id: "currency", header: "Devise" },
+	{ id: "rate", header: "Rate", width: "w-32", align: "right" },
+	{ id: "source", header: "Source", width: "w-28" },
+	{ id: "asOf", header: "Au", width: "w-24", align: "right" },
+	{ id: "actions", srLabel: "Actions", width: "w-20" },
 ];
 
 const USAGE_COLUMNS: SimpleTableColumn[] = [
-	{ header: "Currency" },
-	{ header: "Deals", width: "w-20", align: "right" },
-	{ header: "Convertible", width: "w-32", align: "right" },
+	{ id: "currency", header: "Devise" },
+	{ id: "deals", header: "Opportunités", width: "w-20", align: "right" },
+	{ id: "convertible", header: "Convertible", width: "w-32", align: "right" },
 ];
 
 export function CurrencySettings() {
@@ -133,7 +133,7 @@ export function CurrencySettings() {
 		<div className="flex flex-col gap-6">
 			<Card>
 				<CardHeader>
-					<CardTitle>Reporting currency</CardTitle>
+					<CardTitle>Devise de référence</CardTitle>
 					<CardDescription>
 						Every total, chart and average in the CRM is expressed in this
 						currency. Each deal keeps the currency it was sold in.
@@ -142,7 +142,7 @@ export function CurrencySettings() {
 
 				<CardContent>
 					<Field>
-						<FieldLabel htmlFor={baseId}>Report totals in</FieldLabel>
+						<FieldLabel htmlFor={baseId}>Afficher les totaux en</FieldLabel>
 						<Select
 							value={reportingCurrency}
 							disabled={busy}
@@ -162,7 +162,7 @@ export function CurrencySettings() {
 						<FieldDescription>
 							{canManage
 								? "Changing this re-converts every deal at today's rates. Figures already reported will move."
-								: "Only an owner or an admin can change how money is reported."}
+								: "Seul un propriétaire ou un administrateur peut changer la devise de référence."}
 						</FieldDescription>
 					</Field>
 				</CardContent>
@@ -170,10 +170,11 @@ export function CurrencySettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Exchange rates</CardTitle>
+					<CardTitle>Taux de change</CardTitle>
 					<CardDescription>
-						How many {reportingCurrency} one unit of each currency buys. Fetched
-						daily from open.er-api.com; a rate you enter here wins.
+						Combien de {reportingCurrency} vaut une unité de chaque devise.
+						Récupéré chaque jour depuis open.er-api.com ; un taux saisi ici a la
+						priorité.
 					</CardDescription>
 					<CardAction>
 						<Button
@@ -183,7 +184,7 @@ export function CurrencySettings() {
 							onClick={() => refresh.mutate()}
 						>
 							{refresh.isPending ? <Spinner data-icon="inline-start" /> : null}
-							Refresh
+							Actualiser
 						</Button>
 					</CardAction>
 				</CardHeader>
@@ -202,14 +203,14 @@ export function CurrencySettings() {
 						}}
 					>
 						<Field className="w-48">
-							<FieldLabel htmlFor={rateCurrencyId}>Currency</FieldLabel>
+							<FieldLabel htmlFor={rateCurrencyId}>Devise</FieldLabel>
 							<Select
 								value={draftCurrency}
 								disabled={busy}
 								onValueChange={setDraftCurrency}
 							>
 								<SelectTrigger id={rateCurrencyId} className="w-full">
-									<SelectValue placeholder="Pick one" />
+									<SelectValue placeholder="Choisissez-en un" />
 								</SelectTrigger>
 								<SelectContent>
 									{CURRENCIES.filter(
@@ -242,14 +243,14 @@ export function CurrencySettings() {
 							disabled={busy || draftCurrency === "" || draftRate.trim() === ""}
 						>
 							{setRate.isPending ? <Spinner data-icon="inline-start" /> : null}
-							Save rate
+							Enregistrer le taux
 						</Button>
 					</form>
 				</CardContent>
 
 				{rates.length === 0 ? (
 					<CardTableEmpty>
-						No rates yet. Refresh to fetch them, or enter one by hand.
+						Aucun taux. Actualisez pour les récupérer, ou saisissez-en un.
 					</CardTableEmpty>
 				) : (
 					<SimpleTable columns={RATE_COLUMNS}>
@@ -274,9 +275,7 @@ export function CurrencySettings() {
 								<TableCell
 									className={`${CELL} text-right text-muted-foreground`}
 								>
-									<span suppressHydrationWarning>
-										{relativeTimeFromIso(rate.asOf)}
-									</span>
+									<LocalRelativeTime date={rate.asOf} />
 								</TableCell>
 								<TableCell className={`${CELL} text-right`}>
 									{rate.source === "MANUAL" ? (
@@ -288,7 +287,7 @@ export function CurrencySettings() {
 												removeRate.mutate({ currency: rate.currency })
 											}
 										>
-											Remove
+											Retirer
 										</Button>
 									) : null}
 								</TableCell>
@@ -300,26 +299,24 @@ export function CurrencySettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Currencies in use</CardTitle>
+					<CardTitle>Devises utilisées</CardTitle>
 					<CardDescription>
 						{unconverted.count === 0
-							? "Every deal with an amount can be converted into the reporting currency."
-							: `${formatCount(unconverted.count, "deal")} cannot be converted, so ${unconverted.count === 1 ? "it is" : "they are"} left out of every total.`}
+							? "Chaque opportunité avec un montant peut être convertie dans la devise de référence."
+							: `${formatCount(unconverted.count, "opportunité")} ne ${unconverted.count === 1 ? "peut" : "peuvent"} pas être convertie${unconverted.count === 1 ? "" : "s"}, elle${unconverted.count === 1 ? " est" : "s sont"} donc exclue${unconverted.count === 1 ? "" : "s"} de chaque total.`}
 						{refreshedAt ? (
 							<>
 								{" "}
-								Rates last fetched{" "}
-								<span suppressHydrationWarning>
-									{relativeTimeFromIso(refreshedAt)}
-								</span>
-								.
+								Taux récupérés <LocalRelativeTime date={refreshedAt} />.
 							</>
 						) : null}
 					</CardDescription>
 				</CardHeader>
 
 				{inUse.length === 0 ? (
-					<CardTableEmpty>No deals have an amount yet.</CardTableEmpty>
+					<CardTableEmpty>
+						Aucune opportunité n'a encore de montant.
+					</CardTableEmpty>
 				) : (
 					<SimpleTable columns={USAGE_COLUMNS}>
 						{inUse.map((row) => (
@@ -341,9 +338,13 @@ export function CurrencySettings() {
 								</TableCell>
 								<TableCell className={`${CELL} text-right`}>
 									{row.convertible ? (
-										<StatusIndicator size="sm" tone="success" label="Yes" />
+										<StatusIndicator size="sm" tone="success" label="Oui" />
 									) : (
-										<StatusIndicator size="sm" tone="error" label="No rate" />
+										<StatusIndicator
+											size="sm"
+											tone="error"
+											label="Aucun taux"
+										/>
 									)}
 								</TableCell>
 							</SimpleTableRow>

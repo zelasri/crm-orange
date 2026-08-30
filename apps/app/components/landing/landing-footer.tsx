@@ -49,7 +49,7 @@ export function LandingFooter() {
 
 					<p className="flex items-center gap-2 text-[13px]/5 text-muted-foreground">
 						<span className="size-1.5 shrink-0 rounded-full bg-ring" />
-						All systems normal
+						Tout fonctionne normalement
 					</p>
 				</div>
 			</div>

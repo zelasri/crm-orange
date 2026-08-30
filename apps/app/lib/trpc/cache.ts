@@ -11,6 +11,12 @@ type Options = {
 
 type RecordKind = "company" | "contact" | "deal";
 
+const ENTITY_FOR = {
+	company: "COMPANY",
+	contact: "CONTACT",
+	deal: "DEAL",
+} as const satisfies Record<RecordKind, string>;
+
 type RemovedRecord = { kind: RecordKind; id: string };
 
 type RemovedRecords = { kind: RecordKind; ids: string[] };
@@ -21,14 +27,20 @@ export type CrmCache = {
 	deal(id?: string, options?: Options): Promise<void>;
 	fields(entity?: RecordKind, options?: Options): Promise<void>;
 	fieldCoverage(id?: string, options?: Options): Promise<void>;
+	savedViews(entity?: RecordKind, options?: Options): Promise<void>;
 	removed(record: RemovedRecord): Promise<void>;
 	removedMany(records: RemovedRecords): Promise<void>;
+	conversationRemoved(id: string): Promise<void>;
 	activity(options?: Options): Promise<void>;
 	google(options?: Options): Promise<void>;
+	microsoft(options?: Options): Promise<void>;
 	settings(options?: Options): Promise<void>;
 	currency(options?: Options): Promise<void>;
 	workspace(options?: Options): Promise<void>;
+	slack(options?: Options): Promise<void>;
 	sso(options?: Options): Promise<void>;
+	apiKeys(options?: Options): Promise<void>;
+	tracking(options?: Options): Promise<void>;
 	everything(): Promise<void>;
 };
 
@@ -115,7 +127,12 @@ export function useCrmCache(): CrmCache {
 	return {
 		fields: (entity, options) =>
 			run(
-				[trpc.fields.list.queryKey()],
+				[
+					trpc.fields.list.queryKey(),
+					entity
+						? trpc.fields.filters.queryKey({ entity: ENTITY_FOR[entity] })
+						: trpc.fields.filters.queryKey(),
+				],
 				entity
 					? [RECORD_BY_ID[entity](), RECORD_LIST[entity]()]
 					: [...Object.values(RECORD_BY_ID).map((key) => key()), ...listKeys()],
@@ -133,6 +150,19 @@ export function useCrmCache(): CrmCache {
 				options,
 			),
 
+		savedViews: (entity, options) =>
+			run(
+				[
+					entity
+						? trpc.savedViews.list.queryKey({
+								entity: ENTITY_FOR[entity],
+							})
+						: trpc.savedViews.list.queryKey(),
+				],
+				[],
+				options,
+			),
+
 		company: (id, options) =>
 			run(
 				[
@@ -142,6 +172,7 @@ export function useCrmCache(): CrmCache {
 				],
 				[
 					...listKeys(),
+					...activityKeys(),
 					trpc.contacts.byId.queryKey(),
 					trpc.deals.byId.queryKey(),
 					trpc.dashboard.summary.queryKey(),
@@ -158,6 +189,7 @@ export function useCrmCache(): CrmCache {
 				],
 				[
 					...listKeys(),
+					...activityKeys(),
 					trpc.companies.byId.queryKey(),
 					trpc.deals.byId.queryKey(),
 					trpc.deals.contactOptions.queryKey(),
@@ -183,6 +215,22 @@ export function useCrmCache(): CrmCache {
 		removed: ({ kind, id }) => removeRecords(kind, [id]),
 
 		removedMany: ({ kind, ids }) => removeRecords(kind, ids),
+
+		conversationRemoved: (id) => {
+			for (const queryKey of [
+				trpc.conversations.builderById.queryKey({ id }),
+				trpc.conversations.events.queryKey({ id }),
+				trpc.conversations.shareStatus.queryKey({ id }),
+			]) {
+				void queryClient.invalidateQueries({
+					queryKey,
+					exact: true,
+					refetchType: "none",
+				});
+			}
+
+			return run([trpc.conversations.builderList.pathKey()], []);
+		},
 
 		activity: (options) =>
 			run(
@@ -210,11 +258,25 @@ export function useCrmCache(): CrmCache {
 				options,
 			),
 
+		microsoft: (options) =>
+			run(
+				[trpc.microsoft.status.queryKey()],
+				[
+					...activityKeys(),
+					...listKeys(),
+					trpc.companies.byId.queryKey(),
+					trpc.contacts.byId.queryKey(),
+					trpc.dashboard.summary.queryKey(),
+				],
+				options,
+			),
+
 		settings: (options) =>
 			run(
 				[
 					trpc.settings.agentModel.queryKey(),
 					trpc.settings.researchKey.queryKey(),
+					trpc.settings.archiveRetention.queryKey(),
 				],
 				[],
 				options,
@@ -239,10 +301,26 @@ export function useCrmCache(): CrmCache {
 				options,
 			),
 
+		slack: (options) =>
+			run(
+				[trpc.slack.status.queryKey(), trpc.slack.matches.queryKey()],
+				[],
+				options,
+			),
+
 		sso: (options) =>
 			run(
 				[trpc.sso.list.pathKey()],
 				[trpc.sso.settings.queryKey(), trpc.sso.signInOptions.queryKey()],
+				options,
+			),
+
+		apiKeys: (options) => run([trpc.apiKeys.list.pathKey()], [], options),
+
+		tracking: (options) =>
+			run(
+				[trpc.tracking.settings.queryKey()],
+				[trpc.tracking.sources.queryKey()],
 				options,
 			),
 

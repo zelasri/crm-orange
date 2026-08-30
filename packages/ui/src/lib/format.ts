@@ -6,7 +6,13 @@ export function formatCount(
 	return `${count} ${count === 1 ? noun : plural}`;
 }
 
+export const APP_LOCALE = "fr-FR";
+
 const WELL_FORMED_CURRENCY_CODE = /^[A-Za-z]{3}$/;
+const percentFormat = new Intl.NumberFormat(APP_LOCALE, {
+	style: "percent",
+	maximumFractionDigits: 0,
+});
 
 function displayCurrencyCode(currency: string): string {
 	return WELL_FORMED_CURRENCY_CODE.test(currency)
@@ -21,7 +27,7 @@ function fractionDigits(code: string): number {
 	if (cached !== undefined) return cached;
 
 	const digits =
-		new Intl.NumberFormat("en-US", {
+		new Intl.NumberFormat(APP_LOCALE, {
 			style: "currency",
 			currency: code,
 		}).resolvedOptions().maximumFractionDigits ?? 2;
@@ -35,7 +41,7 @@ export function formatMoney(cents: number, currency = "usd"): string {
 	const whole = cents % 100 === 0;
 	const digits = fractionDigits(code);
 
-	return new Intl.NumberFormat(undefined, {
+	return new Intl.NumberFormat(APP_LOCALE, {
 		style: "currency",
 		currency: code,
 		minimumFractionDigits: whole ? 0 : Math.min(2, digits),
@@ -44,7 +50,7 @@ export function formatMoney(cents: number, currency = "usd"): string {
 }
 
 export function formatMoneyCompact(cents: number, currency = "usd"): string {
-	return new Intl.NumberFormat(undefined, {
+	return new Intl.NumberFormat(APP_LOCALE, {
 		style: "currency",
 		currency: displayCurrencyCode(currency),
 		notation: "compact",
@@ -53,13 +59,10 @@ export function formatMoneyCompact(cents: number, currency = "usd"): string {
 }
 
 export function formatPercent(rate: number): string {
-	return new Intl.NumberFormat(undefined, {
-		style: "percent",
-		maximumFractionDigits: 0,
-	}).format(rate);
+	return percentFormat.format(rate);
 }
 
-const dayFormat = new Intl.DateTimeFormat(undefined, {
+const dayFormat = new Intl.DateTimeFormat(APP_LOCALE, {
 	month: "short",
 	day: "numeric",
 	year: "numeric",
@@ -84,33 +87,6 @@ export function fromDay(value: string | null | undefined): Date | undefined {
 export function formatDay(value: string | null | undefined): string {
 	const date = fromDay(value);
 	return date ? dayFormat.format(date) : (value ?? "—");
-}
-
-export function relativeTimeFromIso(iso: string | null | undefined): string {
-	if (!iso) return "—";
-	const then = new Date(iso).getTime();
-	if (!Number.isFinite(then)) return "—";
-	const diff = Date.now() - then;
-	const abs = Math.abs(diff);
-	const min = 60_000;
-	const hour = 60 * min;
-	const day = 24 * hour;
-	if (abs < min) return "just now";
-	const distance =
-		abs < hour
-			? `${Math.round(abs / min)}m`
-			: abs < day
-				? `${Math.round(abs / hour)}h`
-				: abs < 30 * day
-					? `${Math.round(abs / day)}d`
-					: null;
-	if (distance === null) {
-		return new Date(iso).toLocaleDateString(undefined, {
-			month: "short",
-			day: "numeric",
-		});
-	}
-	return diff < 0 ? `in ${distance}` : `${distance} ago`;
 }
 
 export function initialsFromName(name: string | null | undefined): string {

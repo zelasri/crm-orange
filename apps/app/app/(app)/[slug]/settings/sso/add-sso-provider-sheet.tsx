@@ -30,9 +30,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { parseAsBoolean, useQueryState } from "nuqs";
 import { type ComponentProps, Suspense, useId, useState } from "react";
 import { toast } from "sonner";
+import { SEARCH_PARAM } from "@/lib/search-param-keys";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
-import { CopyValue } from "./copy-value";
+import { CopyValue } from "../copy-value";
 
 const FORM = "add-sso-provider";
 
@@ -48,7 +49,7 @@ function AddButton(props: ComponentProps<typeof Button>) {
 	return (
 		<Button {...props}>
 			<Icon icon={Add} data-icon="inline-start" />
-			Add provider
+			Ajouter un fournisseur
 		</Button>
 	);
 }
@@ -75,7 +76,7 @@ function AddSsoProviderForm() {
 	const redirectId = useId();
 
 	const [open, setOpen] = useQueryState(
-		"new",
+		SEARCH_PARAM.dialog.create,
 		parseAsBoolean.withDefault(false),
 	);
 	const [values, setValues] = useState(EMPTY);
@@ -111,9 +112,9 @@ function AddSsoProviderForm() {
 
 			<SheetContent side="right">
 				<SheetHeader>
-					<SheetTitle>Add an identity provider</SheetTitle>
+					<SheetTitle>Ajouter un fournisseur d'identité</SheetTitle>
 					<SheetDescription>
-						Configure an OpenID Connect provider.
+						Configurer un fournisseur OpenID Connect.
 					</SheetDescription>
 				</SheetHeader>
 
@@ -133,7 +134,7 @@ function AddSsoProviderForm() {
 				>
 					<FieldGroup>
 						<Field>
-							<FieldLabel htmlFor={providerIdId}>Name</FieldLabel>
+							<FieldLabel htmlFor={providerIdId}>Nom</FieldLabel>
 							<Input
 								id={providerIdId}
 								value={values.providerId}
@@ -146,12 +147,12 @@ function AddSsoProviderForm() {
 								required
 							/>
 							<FieldDescription>
-								Names the sign-in button. Cannot be changed later.
+								Nomme le bouton de connexion. Non modifiable ensuite.
 							</FieldDescription>
 						</Field>
 
 						<Field>
-							<FieldLabel htmlFor={issuerId}>Issuer URL</FieldLabel>
+							<FieldLabel htmlFor={issuerId}>URL de l'émetteur</FieldLabel>
 							<Input
 								id={issuerId}
 								type="url"
@@ -165,11 +166,11 @@ function AddSsoProviderForm() {
 								inputMode="url"
 								required
 							/>
-							<FieldDescription>Where discovery lives.</FieldDescription>
+							<FieldDescription>Là où se fait la découverte.</FieldDescription>
 						</Field>
 
 						<Field>
-							<FieldLabel htmlFor={domainId}>Email domain</FieldLabel>
+							<FieldLabel htmlFor={domainId}>Domaine e-mail</FieldLabel>
 							<Input
 								id={domainId}
 								value={values.domain}
@@ -181,11 +182,13 @@ function AddSsoProviderForm() {
 								spellCheck={false}
 								required
 							/>
-							<FieldDescription>Comma-separate several.</FieldDescription>
+							<FieldDescription>
+								Séparez-en plusieurs par des virgules.
+							</FieldDescription>
 						</Field>
 
 						<Field>
-							<FieldLabel htmlFor={clientIdId}>Client ID</FieldLabel>
+							<FieldLabel htmlFor={clientIdId}>Identifiant client</FieldLabel>
 							<Input
 								id={clientIdId}
 								value={values.clientId}
@@ -199,7 +202,7 @@ function AddSsoProviderForm() {
 						</Field>
 
 						<Field>
-							<FieldLabel htmlFor={clientSecretId}>Client secret</FieldLabel>
+							<FieldLabel htmlFor={clientSecretId}>Secret client</FieldLabel>
 							<Input
 								id={clientSecretId}
 								type="password"
@@ -208,19 +211,19 @@ function AddSsoProviderForm() {
 								autoComplete="off"
 								required
 							/>
-							<FieldDescription>Never shown again.</FieldDescription>
+							<FieldDescription>Ne sera plus jamais affiché.</FieldDescription>
 						</Field>
 
 						<Field>
-							<FieldLabel htmlFor={redirectId}>Redirect URI</FieldLabel>
+							<FieldLabel htmlFor={redirectId}>URI de redirection</FieldLabel>
 							<InputGroup>
 								<InputGroupInput id={redirectId} value={callbackURL} readOnly />
 								<InputGroupAddon align="inline-end">
-									<CopyValue value={callbackURL} label="Redirect URI" />
+									<CopyValue value={callbackURL} label="URI de redirection" />
 								</InputGroupAddon>
 							</InputGroup>
 							<FieldDescription>
-								Add this at your provider before saving.
+								Ajoutez ceci chez votre fournisseur avant d'enregistrer.
 							</FieldDescription>
 						</Field>
 					</FieldGroup>
@@ -236,7 +239,7 @@ function AddSsoProviderForm() {
 						Add provider
 					</Button>
 					<SheetClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">Annuler</Button>
 					</SheetClose>
 				</SheetFooter>
 			</SheetContent>

@@ -18,7 +18,7 @@ import { CompaniesTable } from "./companies-table";
 import { CreateCompanySheet } from "./create-company-sheet";
 
 export const metadata: Metadata = {
-	title: "Companies",
+	title: "Entreprises",
 };
 
 export default function CompaniesPage({
@@ -28,9 +28,9 @@ export default function CompaniesPage({
 		<PageShell className="min-h-0">
 			<PageShellHeader>
 				<PageShellHeading>
-					<PageShellTitle>Companies</PageShellTitle>
+					<PageShellTitle>Entreprises</PageShellTitle>
 					<PageShellDescription>
-						Every account in the pipeline.
+						Chaque compte du pipeline.
 					</PageShellDescription>
 				</PageShellHeading>
 				<PageShellActions>
@@ -50,9 +50,10 @@ export default function CompaniesPage({
 async function Companies({
 	searchParams,
 }: Pick<PageProps<"/[slug]/companies">, "searchParams">) {
-	await requireSession();
-
-	const values = await companiesSearchParams.load(searchParams);
+	const [, values] = await Promise.all([
+		requireSession(),
+		companiesSearchParams.load(searchParams),
+	]);
 
 	const trpc = getServerTrpc();
 	const queryClient = getServerQueryClient();

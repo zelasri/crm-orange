@@ -37,10 +37,7 @@ function QuickAddForm({
 	return (
 		<form
 			className="flex shrink-0 flex-col gap-4 border-b px-5 py-4"
-			onSubmit={(event) => {
-				event.preventDefault();
-				onSubmit();
-			}}
+			action={onSubmit}
 		>
 			<div className="grid gap-4 sm:grid-cols-2">{children}</div>
 			<div className="flex items-center justify-end gap-2">
@@ -51,7 +48,7 @@ function QuickAddForm({
 					disabled={pending}
 					onClick={onCancel}
 				>
-					Cancel
+					Annuler
 				</Button>
 				<Button type="submit" size="sm" disabled={pending || !ready}>
 					{pending ? <Spinner /> : null}
@@ -113,7 +110,7 @@ export function QuickAddContact({
 			}
 		>
 			<Field>
-				<FieldLabel htmlFor={firstNameId}>First name</FieldLabel>
+				<FieldLabel htmlFor={firstNameId}>Prénom</FieldLabel>
 				<Input
 					id={firstNameId}
 					autoFocus
@@ -123,7 +120,7 @@ export function QuickAddContact({
 				/>
 			</Field>
 			<Field>
-				<FieldLabel htmlFor={lastNameId}>Last name</FieldLabel>
+				<FieldLabel htmlFor={lastNameId}>Nom</FieldLabel>
 				<Input
 					id={lastNameId}
 					value={lastName}
@@ -132,7 +129,7 @@ export function QuickAddContact({
 				/>
 			</Field>
 			<Field>
-				<FieldLabel htmlFor={emailId}>Email</FieldLabel>
+				<FieldLabel htmlFor={emailId}>E-mail</FieldLabel>
 				<Input
 					id={emailId}
 					type="email"
@@ -142,7 +139,7 @@ export function QuickAddContact({
 				/>
 			</Field>
 			<Field>
-				<FieldLabel htmlFor={titleId}>Title</FieldLabel>
+				<FieldLabel htmlFor={titleId}>Fonction</FieldLabel>
 				<Input
 					id={titleId}
 					value={title}
@@ -213,7 +210,7 @@ export function AttachDealContact({
 			}
 		>
 			<Field>
-				<FieldLabel htmlFor={personId}>Person</FieldLabel>
+				<FieldLabel htmlFor={personId}>Personne</FieldLabel>
 				<Select value={contactId} onValueChange={setContactId}>
 					<SelectTrigger id={personId} className="w-full" disabled={nobody}>
 						<SelectValue placeholder={placeholder} />
@@ -229,7 +226,7 @@ export function AttachDealContact({
 				</Select>
 			</Field>
 			<Field>
-				<FieldLabel htmlFor={roleId}>Role</FieldLabel>
+				<FieldLabel htmlFor={roleId}>Rôle</FieldLabel>
 				<Input
 					id={roleId}
 					value={role}
@@ -312,7 +309,7 @@ export function QuickAddDeal({
 			onSubmit={submit}
 		>
 			<Field className="sm:col-span-2">
-				<FieldLabel htmlFor={nameId}>Name</FieldLabel>
+				<FieldLabel htmlFor={nameId}>Nom</FieldLabel>
 				<Input
 					id={nameId}
 					autoFocus
@@ -323,7 +320,7 @@ export function QuickAddDeal({
 				/>
 			</Field>
 			<Field>
-				<FieldLabel htmlFor={amountId}>Amount</FieldLabel>
+				<FieldLabel htmlFor={amountId}>Montant</FieldLabel>
 				<Input
 					id={amountId}
 					value={amount}
@@ -333,12 +330,12 @@ export function QuickAddDeal({
 				/>
 			</Field>
 			<Field>
-				<FieldLabel htmlFor={closeId}>Expected close</FieldLabel>
+				<FieldLabel htmlFor={closeId}>Clôture prévue</FieldLabel>
 				<DatePicker
 					id={closeId}
 					value={closeDate}
 					onChange={setCloseDate}
-					placeholder="No date yet"
+					placeholder="Pas encore de date"
 				/>
 			</Field>
 		</QuickAddForm>

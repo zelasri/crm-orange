@@ -5,7 +5,6 @@ import Light from "@carbon/icons-react/es/Light";
 import Logout from "@carbon/icons-react/es/Logout";
 import Menu from "@carbon/icons-react/es/Menu";
 import UserAvatar from "@carbon/icons-react/es/UserAvatar";
-import { signOut } from "@crm/auth/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@crm/ui/components/avatar";
 import { Button } from "@crm/ui/components/button";
 import {
@@ -23,25 +22,14 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
+import { EnrichmentQueue } from "@/components/enrichment-queue";
 import { useMobileNav } from "@/components/mobile-nav";
+import { signOutAndRedirect } from "@/lib/sign-out";
 import { useTRPC } from "@/lib/trpc/client";
 import { useWorkspaceUrl } from "@/lib/use-workspace-url";
+import { workspaceLabel } from "@/lib/workspace-label";
 
 type User = { name: string; email: string; image: string | null };
-
-/**
- * The workspace arrives named `CRM` until somebody types something else — the
- * deliberate placeholder — so appending the product name to it read "CRM CRM".
- * A workspace genuinely called "Acme CRM" has the same problem, which is why
- * this tests the name rather than comparing it to the default.
- */
-export function workspaceLabel(name: string | undefined): string {
-	const trimmed = name?.trim();
-
-	if (!trimmed) return "CRM";
-
-	return /\bcrm$/i.test(trimmed) ? trimmed : `${trimmed} CRM`;
-}
 
 export function AppHeader({ user }: { user: User }) {
 	const { setOpen: setMobileNavOpen } = useMobileNav();
@@ -50,17 +38,6 @@ export function AppHeader({ user }: { user: User }) {
 	const workspace = useQuery(trpc.workspace.get.queryOptions());
 	const label = workspaceLabel(workspace.data?.name);
 
-	async function handleSignOut() {
-		const { error } = await signOut();
-
-		if (error) {
-			toast.error(error.message ?? "Could not sign out.");
-			return;
-		}
-
-		window.location.assign("/sign-in");
-	}
-
 	return (
 		<header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 [view-transition-name:app-header]">
 			<div className="flex shrink-0 items-center gap-1">
@@ -68,14 +45,14 @@ export function AppHeader({ user }: { user: User }) {
 					variant="ghost"
 					size="icon"
 					className="md:hidden"
-					aria-label="Open navigation"
+					aria-label="Ouvrir la navigation"
 					onClick={() => setMobileNavOpen(true)}
 				>
 					<Menu />
 				</Button>
 				<Link
 					href={workspaceUrl()}
-					aria-label="Homepage"
+					aria-label="Accueil"
 					className="hidden size-8 items-center justify-center text-foreground md:flex"
 				>
 					<Logo className="size-5" />
@@ -85,10 +62,13 @@ export function AppHeader({ user }: { user: User }) {
 			</div>
 
 			<div className="ml-auto flex shrink-0 items-center gap-1.5">
+				<EnrichmentQueue />
 				<UserMenu
 					user={user}
 					onSignOut={() => {
-						handleSignOut().catch(() => toast.error("Could not sign out."));
+						signOutAndRedirect().catch(() =>
+							toast.error("Could not sign out."),
+						);
 					}}
 				/>
 			</div>
@@ -98,7 +78,10 @@ export function AppHeader({ user }: { user: User }) {
 
 export function AppHeaderFallback() {
 	return (
-		<header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 [view-transition-name:app-header]">
+		<header
+			className="flex h-12 shrink-0 items-center gap-2 border-b px-3 [view-transition-name:app-header]"
+			aria-busy="true"
+		>
 			<div className="flex shrink-0 items-center gap-1">
 				<span className="hidden size-8 items-center justify-center text-foreground md:flex">
 					<Logo className="size-5" />
@@ -112,6 +95,9 @@ export function AppHeaderFallback() {
 					<AvatarFallback />
 				</Avatar>
 			</div>
+			<span role="status" className="sr-only">
+				Loading workspace header…
+			</span>
 		</header>
 	);
 }
@@ -126,7 +112,7 @@ function UserMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
 				<Button
 					variant="ghost"
 					size="icon"
-					aria-label="Account menu"
+					aria-label="Menu du compte"
 					className="hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent"
 				>
 					<Avatar className="size-7">
@@ -150,12 +136,12 @@ function UserMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
 					}}
 				>
 					{isDark ? <Light /> : <Asleep />}
-					{isDark ? "Light mode" : "Dark mode"}
+					{isDark ? "Mode clair" : "Mode sombre"}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={onSignOut}>
 					<Logout />
-					Sign out
+					Déconnexion
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

@@ -96,12 +96,16 @@ whose event never arrived, which cannot be recovered.
 
 #### Capabilities — booleans, never values
 
-`cap_rapidapi`, `cap_perplexity`, `cap_context_dev`, `cap_blob`, `cap_github`, `cap_redis`,
+`cap_perplexity`, `cap_context_dev`, `cap_blob`, `cap_github`, `cap_redis`,
 `cap_agent_bridge`, `cap_cron_secret`, `cap_ai_gateway`, `cap_google_oauth`, `cap_sso_provider`,
-`is_marketing`.
+`cap_tracking`, `is_marketing`.
 
 Each is only whether the key is set. `cap_context_dev` is whether an `AppSetting` row holds one,
-`cap_sso_provider` whether an `ssoProvider` row exists. No key, value or last-four is sent.
+`cap_sso_provider` whether an `ssoProvider` row exists, `cap_tracking` whether a tracking site id
+has been minted — never the id itself. No key, value or last-four is sent.
+
+`cap_context_dev` covers both of the agent's Context capabilities: company brand data by domain,
+and reading a person off a LinkedIn URL. They are one key, so they are one boolean.
 
 #### The agent
 
@@ -120,7 +124,7 @@ Each is only whether the key is set. `cap_context_dev` is whether an `AppSetting
 | `recheck_interval_days` | Their intervals, in day bands |
 | `agent_conversations` | How many `AgentConversation` rows exist |
 
-Tool names are matched against the twenty tools in `apps/agent/agent/tools/` and eve's own
+Tool names are matched against the authored tools in `apps/agent/agent/tools/` and eve's own
 builtins. Anything else is counted as `other`. Task kinds are matched against `TASK_KINDS`.
 
 Tool counts are read from the `agentEvent` rows the audit hook already writes — the event `type`
@@ -158,6 +162,17 @@ sent.
 | `enrichment_by_status` | `Company` counts by `EnrichmentStatus` |
 | `suppressed_domains`, `suppressed_contacts` | Counts. Never the domains or addresses |
 | `workspace_profile_written` | Whether a `WorkspaceProfile` row exists |
+
+#### Website tracking
+
+| Property | What it is |
+| --- | --- |
+| `tracking_domains` | How many domains are on the allow list, in bands. Never a host |
+| `tracking_page_views` | Page views recorded in the window. A count, never a path |
+| `tracking_forms` | Form submissions stored in the window. A count, never a field |
+| `tracking_contacts_created` | Contacts created **by** tracking in the window — `Contact.source = TRACKING`, not submissions that attached to somebody already filed |
+| `tracking_capped` | Submissions the hourly contact cap refused. Matched against `CONTACT_CAP_REASON` (`@crm/db/tracking`) exactly, so the wording is a constant two files share rather than prose one of them may reword |
+| `tracking_paused` | Whether collection is paused |
 
 ### The setup funnel
 
@@ -206,9 +221,14 @@ our errors would carry contact fields.
 | Event | Properties |
 | --- | --- |
 | `agent_error` | `error_class`, `tool`, `task_kind`, `error_source` (`tool` / `turn` / `session`) |
-| `sync_error` | `error_class`, `sync_source` (`gmail` / `calendar`) |
+| `sync_error` | `error_class`, `sync_source` (`gmail` / `calendar` / `outlook`), `error_source` (`google_sync` / `microsoft_sync` / `mailbox_sync`) |
 | `api_error` | `error_class`, `route`, `status_code` |
 | `model_error` | `error_class`, `model_id` |
+
+`sync_error`'s `error_source` is derived from `sync_source` rather than passed in, so one
+mailbox pipeline that dispatches to both providers cannot report an Outlook failure as a Google
+one. A source that is not one of the three is sent as `other`, and its `error_source` as
+`mailbox_sync`.
 
 `route` is the **route pattern** — `/internal/sync/google`, `/trpc/contacts.list` — never a URL
 with parameters in it. Anything that does not match a strict path shape is sent as `other`, and

@@ -29,7 +29,9 @@ export default function ContactsPage({
 			<PageShellHeader>
 				<PageShellHeading>
 					<PageShellTitle>Contacts</PageShellTitle>
-					<PageShellDescription>Everyone in the pipeline.</PageShellDescription>
+					<PageShellDescription>
+						Toutes les personnes du pipeline.
+					</PageShellDescription>
 				</PageShellHeading>
 				<PageShellActions>
 					<CreateContactSheet />
@@ -48,9 +50,10 @@ export default function ContactsPage({
 async function Contacts({
 	searchParams,
 }: Pick<PageProps<"/[slug]/contacts">, "searchParams">) {
-	await requireSession();
-
-	const values = await contactsSearchParams.load(searchParams);
+	const [, values] = await Promise.all([
+		requireSession(),
+		contactsSearchParams.load(searchParams),
+	]);
 
 	const trpc = getServerTrpc();
 	const queryClient = getServerQueryClient();

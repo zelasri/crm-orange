@@ -36,21 +36,19 @@ export function ResearchForm() {
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-
 				const form = new FormData(event.currentTarget);
-
 				save.mutate({ apiKey: String(form.get("apiKey") ?? "").trim() });
 			}}
 			className="flex flex-col gap-6"
 		>
 			<FieldGroup>
 				<Field>
-					<FieldLabel htmlFor={keyId}>Context API key</FieldLabel>
+					<FieldLabel htmlFor={keyId}>Clé API Context</FieldLabel>
 					<Input
 						id={keyId}
 						name="apiKey"
 						type="password"
-						placeholder="Paste the key"
+						placeholder="Collez la clé"
 						autoComplete="off"
 						autoCapitalize="off"
 						autoCorrect="off"
@@ -59,14 +57,14 @@ export function ResearchForm() {
 						required
 					/>
 					<FieldDescription>
-						Don't have a Context API key?{" "}
+						Vous n'avez pas de clé API Context ?{" "}
 						<a
 							href={CONTEXT_DEV_SIGNUP_URL}
 							target="_blank"
 							rel="noreferrer"
 							className="underline underline-offset-4 hover:text-foreground"
 						>
-							Sign up here
+							Inscrivez-vous ici
 						</a>
 					</FieldDescription>
 				</Field>

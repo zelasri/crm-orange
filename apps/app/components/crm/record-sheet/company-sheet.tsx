@@ -25,24 +25,19 @@ import { formatMoney } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AgentPanel } from "@/components/crm/agent-panel";
-import { OPEN_STAGES } from "@/components/crm/deal-stage";
 import { EnrichmentActions } from "@/components/crm/enrichment-actions";
-import {
-	ENRICHMENT_POLL_MS,
-	EnrichmentIndicator,
-	isEnriching,
-} from "@/components/crm/enrichment-status";
+import { EnrichmentIndicator } from "@/components/crm/enrichment-status";
 import { FieldsCog, RecordFields } from "@/components/crm/fields/record-fields";
 import {
 	InlineField,
 	InlineSelectField,
-	savingField,
 	savingValue,
 } from "@/components/crm/inline-field";
 import { OwnerCell } from "@/components/crm/owner-cell";
-import { CompanySocials, hasCompanyLinks } from "@/components/crm/social-links";
+import { CompanySocials } from "@/components/crm/social-links";
 import { DealStageMenu } from "@/components/crm/stage-change";
 import { Timeline } from "@/components/crm/timeline/timeline";
+import { WebsiteActivity } from "@/components/crm/website-activity";
 import {
 	DetailSheetBody,
 	DetailSheetEmpty,
@@ -57,6 +52,11 @@ import {
 	DetailSheetStats,
 	type DetailSheetTab,
 } from "@/components/detail-sheet";
+import { LocalDay } from "@/components/local-date-time";
+import { OPEN_STAGES } from "@/lib/deal-stage";
+import { ENRICHMENT_POLL_MS, isEnriching } from "@/lib/enrichment-status";
+import { savingField } from "@/lib/pending-field";
+import { hasCompanyLinks } from "@/lib/social-links";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
@@ -102,31 +102,25 @@ function companyConsequence(company: Company): string {
 }
 
 const CONTACT_COLUMNS = [
-	{ srLabel: "Primary", width: "w-10", className: "pl-5" },
-	{ header: "Name", width: "w-[28%]" },
-	{ header: "Title", width: "w-[24%]" },
-	{ header: "Email", width: "w-[26%]" },
-	{ header: "Owner", width: "w-[22%]" },
+	{ id: "primary", srLabel: "Principal", width: "w-10", className: "pl-5" },
+	{ id: "name", header: "Nom", width: "w-[28%]" },
+	{ id: "title", header: "Fonction", width: "w-[24%]" },
+	{ id: "email", header: "E-mail", width: "w-[26%]" },
+	{ id: "owner", header: "Responsable", width: "w-[22%]" },
 ];
 
 const DEAL_COLUMNS = [
-	{ header: "Deal", width: "w-[32%]", className: "pl-5" },
-	{ header: "Stage", width: "w-[24%]" },
-	{ header: "Amount", width: "w-[16%]", align: "right" as const },
-	{ header: "Close date", width: "w-[14%]" },
-	{ header: "Owner", width: "w-[14%]" },
+	{ id: "deal", header: "Opportunité", width: "w-[32%]", className: "pl-5" },
+	{ id: "stage", header: "Étape", width: "w-[24%]" },
+	{
+		id: "amount",
+		header: "Montant",
+		width: "w-[16%]",
+		align: "right" as const,
+	},
+	{ id: "close-date", header: "Date de clôture", width: "w-[14%]" },
+	{ id: "owner", header: "Responsable", width: "w-[14%]" },
 ];
-
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-	month: "short",
-	day: "numeric",
-	year: "numeric",
-});
-
-const shortDateFormat = new Intl.DateTimeFormat(undefined, {
-	month: "short",
-	day: "numeric",
-});
 
 function nextClose(deals: CompanyDeal[]): string | null {
 	const dates = deals
@@ -178,16 +172,8 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 		? [
 				{
 					value: "overview",
-					label: "Overview",
-					content: (
-						<CompanyOverview
-							company={company}
-							onAddContact={() => {
-								setAdding("contact");
-								setTab("contacts");
-							}}
-						/>
-					),
+					label: "Aperçu",
+					content: <CompanyOverview company={company} />,
 				},
 				{
 					value: "contacts",
@@ -204,7 +190,7 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 				},
 				{
 					value: "deals",
-					label: "Deals",
+					label: "Opportunités",
 					count: company.deals.length,
 					content: (
 						<CompanyDeals
@@ -217,7 +203,7 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 				},
 				{
 					value: "activity",
-					label: "Activity",
+					label: "Activité",
 					content: <Timeline anchor={{ companyId: company.id }} />,
 				},
 				{
@@ -273,6 +259,7 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 							record={{ kind: "company", id: company.id }}
 							name={company.name}
 							consequence={companyConsequence(company)}
+							archivedAt={company.archivedAt}
 						/>
 					</>
 				) : null
@@ -280,7 +267,7 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 			stats={
 				company ? (
 					<DetailSheetStats>
-						<DetailSheetStat label="Open pipeline">
+						<DetailSheetStat label="Pipeline ouvert">
 							<span className="tabular-nums">
 								{formatMoney(openValueCents, company.reportingCurrency)}
 							</span>
@@ -291,17 +278,13 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 								</span>
 							) : null}
 						</DetailSheetStat>
-						<DetailSheetStat label="Open deals">
+						<DetailSheetStat label="Opportunités ouvertes">
 							<span className="tabular-nums">{openDeals.length}</span>
 						</DetailSheetStat>
-						<DetailSheetStat label="Next close">
-							{closing ? (
-								shortDateFormat.format(new Date(closing))
-							) : (
-								<EmptyCellValue />
-							)}
+						<DetailSheetStat label="Prochaine clôture">
+							{closing ? <LocalDay date={closing} /> : <EmptyCellValue />}
 						</DetailSheetStat>
-						<DetailSheetStat label="Owner">
+						<DetailSheetStat label="Responsable">
 							<OwnerCell owner={company.owner} />
 						</DetailSheetStat>
 					</DetailSheetStats>
@@ -314,13 +297,7 @@ export function CompanySheet({ companyId }: { companyId: string }) {
 	);
 }
 
-function CompanyOverview({
-	company,
-	onAddContact,
-}: {
-	company: Company;
-	onAddContact: () => void;
-}) {
+function CompanyOverview({ company }: { company: Company }) {
 	const trpc = useTRPC();
 	const cache = useCrmCache();
 
@@ -347,35 +324,28 @@ function CompanyOverview({
 			<DetailSheetSplit>
 				<DetailSheetMain>
 					{company.description ? (
-						<DetailSheetSection title="About">
+						<DetailSheetSection title="À propos">
 							<DetailSheetProse>{company.description}</DetailSheetProse>
 						</DetailSheetSection>
 					) : null}
 
-					<DetailSheetSection title="People">
-						<CompanyContacts
-							company={company}
-							adding={false}
-							onAdd={onAddContact}
-							onDone={() => undefined}
-						/>
-					</DetailSheetSection>
+					<WebsiteActivity companyId={company.id} />
 				</DetailSheetMain>
 
 				<DetailSheetRail>
 					<DetailSheetSection
-						title="Details"
+						title="Détails"
 						action={<FieldsCog kind="company" />}
 					>
 						<DetailSheetProperties columns={1}>
 							<InlineField
-								label="Name"
+								label="Nom"
 								value={company.name}
 								saving={isSaving("name")}
 								onSave={(name) => name && save({ name })}
 							/>
 							<InlineField
-								label="Domain"
+								label="Domaine"
 								value={company.domain}
 								type="url"
 								placeholder="stripe.com"
@@ -383,7 +353,7 @@ function CompanyOverview({
 								onSave={(domain) => save({ domain })}
 							/>
 							<InlineField
-								label="Website"
+								label="Site web"
 								value={company.website}
 								type="url"
 								placeholder="https://stripe.com"
@@ -391,36 +361,36 @@ function CompanyOverview({
 								onSave={(website) => save({ website })}
 							/>
 							<InlineField
-								label="Phone"
+								label="Téléphone"
 								value={company.phone}
 								type="tel"
 								saving={isSaving("phone")}
 								onSave={(phone) => save({ phone })}
 							/>
 							<InlineField
-								label="Email"
+								label="E-mail"
 								value={company.email}
 								type="email"
 								saving={isSaving("email")}
 								onSave={(email) => save({ email })}
 							/>
 							<InlineField
-								label="City"
+								label="Ville"
 								value={company.city}
 								saving={isSaving("city")}
 								onSave={(city) => save({ city })}
 							/>
 							<InlineField
-								label="Country"
+								label="Pays"
 								value={company.country}
 								saving={isSaving("country")}
 								onSave={(country) => save({ country })}
 							/>
 							<InlineSelectField
-								label="Owner"
+								label="Responsable"
 								value={company.owner?.id ?? UNASSIGNED}
 								options={[
-									{ value: UNASSIGNED, label: "Unassigned" },
+									{ value: UNASSIGNED, label: "Non attribué" },
 									...(users.data ?? []).map((user) => ({
 										value: user.id,
 										label: user.name,
@@ -444,7 +414,7 @@ function CompanyOverview({
 					/>
 
 					{hasCompanyLinks(company) ? (
-						<DetailSheetSection title="Links">
+						<DetailSheetSection title="Liens">
 							<CompanySocials company={company} />
 						</DetailSheetSection>
 					) : null}
@@ -491,12 +461,12 @@ function CompanyContacts({
 				{adding ? null : (
 					<DetailSheetEmpty
 						icon={UserMultiple}
-						title="No contacts yet"
+						title="Aucun contact"
 						description={`Everyone you talk to at ${company.name} lives here — add the first person and their calls, emails and notes hang off them.`}
 						action={
 							<Button variant="outline" size="sm" onClick={onAdd}>
 								<Icon icon={Add} data-icon="inline-start" />
-								Add contact
+								Ajouter un contact
 							</Button>
 						}
 					/>
@@ -575,7 +545,7 @@ function CompanyContacts({
 				})}
 
 				<AddRow
-					label="Add contact"
+					label="Ajouter un contact"
 					columns={CONTACT_COLUMNS.length}
 					onClick={onAdd}
 				/>
@@ -613,12 +583,12 @@ function CompanyDeals({
 				{adding ? null : (
 					<DetailSheetEmpty
 						icon={Partnership}
-						title="No deals yet"
+						title="Aucune opportunité"
 						description={`Nothing is being sold to ${company.name} right now. Open one and it joins the pipeline and the forecast.`}
 						action={
 							<Button variant="outline" size="sm" onClick={onAdd}>
 								<Icon icon={Add} data-icon="inline-start" />
-								New deal
+								Nouvelle opportunité
 							</Button>
 						}
 					/>
@@ -651,7 +621,7 @@ function CompanyDeals({
 						</TableCell>
 						<TableCell className="px-3 py-2.5 text-muted-foreground">
 							{deal.expectedCloseDate ? (
-								dateFormat.format(new Date(deal.expectedCloseDate))
+								<LocalDay date={deal.expectedCloseDate} />
 							) : (
 								<EmptyCellValue />
 							)}
@@ -663,7 +633,7 @@ function CompanyDeals({
 				))}
 
 				<AddRow
-					label="New deal"
+					label="Nouvelle opportunité"
 					columns={DEAL_COLUMNS.length}
 					onClick={onAdd}
 				/>

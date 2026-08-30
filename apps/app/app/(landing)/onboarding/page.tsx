@@ -1,22 +1,22 @@
 import { DEFAULT_WORKSPACE_NAME } from "@crm/auth";
 import type { Metadata } from "next";
 import { AuthHeading, AuthShell } from "@/components/auth-shell";
-import { requireGoogleAccess } from "@/lib/session";
+import { requireMailboxAccess } from "@/lib/session";
 import { OnboardingForm } from "./onboarding-form";
 
 export const metadata: Metadata = {
-	title: "Set up",
+	title: "Configurer",
 };
 
 export const instant = false;
 
 export default async function OnboardingPage() {
-	await requireGoogleAccess();
+	await requireMailboxAccess();
 
 	return (
 		<AuthShell>
 			<AuthHeading
-				title="Tell us about your company"
+				title="Parlez-nous de votre entreprise"
 				description="Two things, once. The name is what the CRM calls you; the website is how the agent learns what you sell."
 			/>
 

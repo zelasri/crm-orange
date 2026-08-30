@@ -4,6 +4,7 @@ import type { Evidence, EvidenceKind } from "../lib/evidence";
 import { WEIGHTS } from "../lib/evidence";
 import { FACT_FIELDS, type FactField, recordFact } from "../lib/facts";
 import { focusOn } from "../lib/focus";
+import { assertResearchPurpose } from "../lib/session-purpose";
 
 export default defineTool({
 	description:
@@ -44,7 +45,8 @@ export default defineTool({
 			.optional()
 			.describe("The page a rep should open to check."),
 	}),
-	async execute(input) {
+	async execute(input, ctx) {
+		assertResearchPurpose(ctx);
 		focusOn({ contactId: input.contactId });
 
 		const result = await recordFact({
@@ -62,7 +64,7 @@ export default defineTool({
 			band: result.band,
 			score: Number(result.score.toFixed(2)),
 			rationale: result.rationale,
-			...(result.reason ? { reason: result.reason } : {}),
+			reason: result.reason || undefined,
 		};
 	},
 });

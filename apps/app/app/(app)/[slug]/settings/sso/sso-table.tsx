@@ -22,7 +22,7 @@ import { useTableQuery } from "@/components/data-table/use-table-query";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
-import { CopyValue } from "./copy-value";
+import { CopyValue } from "../copy-value";
 import { ssoSearchParams } from "./sso-search-params";
 
 type ProviderRow = RouterOutputs["sso"]["list"]["rows"][number];
@@ -51,7 +51,7 @@ function columns(
 		},
 		{
 			id: "domain",
-			header: "Email domain",
+			header: "Domaine e-mail",
 			sortable: true,
 			width: "w-[22%]",
 			hideBelow: "sm",
@@ -73,13 +73,13 @@ function columns(
 		},
 		{
 			id: "callbackURL",
-			header: "Redirect URI",
+			header: "URI de redirection",
 			width: "w-[20%]",
 			hideBelow: "lg",
 			cell: (row) => (
 				<span className="flex min-w-0 items-center gap-1 text-muted-foreground">
 					<span className="truncate">{row.callbackURL}</span>
-					<CopyValue value={row.callbackURL} label="Redirect URI" />
+					<CopyValue value={row.callbackURL} label="URI de redirection" />
 				</span>
 			),
 		},
@@ -110,12 +110,12 @@ function columns(
 							</AlertDialogHeader>
 
 							<AlertDialogFooter>
-								<AlertDialogCancel>Cancel</AlertDialogCancel>
+								<AlertDialogCancel>Annuler</AlertDialogCancel>
 								<AlertDialogAction
 									variant="destructive"
 									onClick={() => onRemove(row)}
 								>
-									Remove
+									Retirer
 								</AlertDialogAction>
 							</AlertDialogFooter>
 						</AlertDialogContent>
@@ -149,7 +149,9 @@ export function SsoTable() {
 	return (
 		<DataTable
 			query={query}
-			search={<ListSearch placeholder="Search by name, domain or issuer…" />}
+			search={
+				<ListSearch placeholder="Rechercher par nom, domaine ou émetteur…" />
+			}
 			columns={columns(
 				settings.data?.canConfigure ?? false,
 				(provider) => remove.mutate({ providerId: provider.providerId }),

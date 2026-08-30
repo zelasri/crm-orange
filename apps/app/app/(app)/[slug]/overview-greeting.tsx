@@ -2,29 +2,34 @@
 
 import { useQueryState } from "nuqs";
 import { PageShellDescription, PageShellTitle } from "@/components/page-shell";
+import { SEARCH_PARAM } from "@/lib/search-param-keys";
 import { overviewParsers } from "./overview-search-params";
 
 export function OverviewGreetingFallback() {
 	return (
 		<>
-			<PageShellTitle>Welcome back</PageShellTitle>
+			<PageShellTitle>Bon retour</PageShellTitle>
 			<PageShellDescription>
-				What you have closed, what is still in play, and what needs you today.
+				Ce que vous avez clôturé, ce qui est en jeu, et ce qui vous attend
+				aujourd'hui.
 			</PageShellDescription>
 		</>
 	);
 }
 
 export function OverviewGreeting() {
-	const [scope] = useQueryState("scope", overviewParsers.scope);
+	const [scope] = useQueryState(
+		SEARCH_PARAM.overview.scope,
+		overviewParsers[SEARCH_PARAM.overview.scope],
+	);
 
 	return (
 		<>
-			<PageShellTitle>Welcome back</PageShellTitle>
+			<PageShellTitle>Bon retour</PageShellTitle>
 			<PageShellDescription>
 				{scope === "me"
-					? "What you have closed, what is still in play, and what needs you today."
-					: "What the team has closed, what is still in play, and what needs you today."}
+					? "Ce que vous avez clôturé, ce qui est en jeu, et ce qui vous attend aujourd'hui."
+					: "Ce que l'équipe a clôturé, ce qui est en jeu, et ce qui vous attend aujourd'hui."}
 			</PageShellDescription>
 		</>
 	);

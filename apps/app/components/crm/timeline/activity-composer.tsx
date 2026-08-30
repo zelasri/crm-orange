@@ -19,27 +19,28 @@ import { ToggleGroup, ToggleGroupItem } from "@crm/ui/components/toggle-group";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { activityLabel } from "@/lib/activity-presentation";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
-import { ActivityIcon, activityLabel } from "./activity-icon";
+import { ActivityIcon } from "./activity-icon";
 import type { TimelineAnchor } from "./timeline";
 
 const TYPES = ["NOTE", "CALL", "EMAIL", "MEETING", "TASK"] as const;
 
 type ComposableType = (typeof TYPES)[number];
 
-const dueFormat = new Intl.DateTimeFormat(undefined, {
+const dueFormat = new Intl.DateTimeFormat("en-US", {
 	month: "short",
 	day: "numeric",
 });
 
-const PLACEHOLDER: Record<ComposableType, string> = {
+const PLACEHOLDER = {
 	NOTE: "Log a note, call, email, meeting or task…",
 	CALL: "What came out of the call?",
 	EMAIL: "What was said?",
 	MEETING: "What came out of the meeting?",
 	TASK: "What needs doing?",
-};
+} satisfies Record<ComposableType, string>;
 
 export function ActivityComposer({ anchor }: { anchor: TimelineAnchor }) {
 	const trpc = useTRPC();
@@ -90,7 +91,7 @@ export function ActivityComposer({ anchor }: { anchor: TimelineAnchor }) {
 					value={draft}
 					onChange={(event) => setDraft(event.target.value)}
 					placeholder={PLACEHOLDER[type]}
-					aria-label="What happened"
+					aria-label="Ce qui s'est passé"
 					onKeyDown={(event) => {
 						if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
 							event.preventDefault();

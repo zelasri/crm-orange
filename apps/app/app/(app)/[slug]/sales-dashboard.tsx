@@ -17,16 +17,16 @@ import {
 } from "@crm/ui/lib/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { dealStageColor, dealStageLabel } from "@/components/crm/deal-stage";
 import { AreaTrend, DonutStat } from "@/components/dashboard-charts";
+import { dealStageColor, dealStageLabel } from "@/lib/deal-stage";
 import type { RouterOutputs } from "@/lib/trpc/types";
 import { useWorkspaceUrl } from "@/lib/use-workspace-url";
 
 type Summary = RouterOutputs["dashboard"]["summary"];
 
 const TREND_CONFIG: ChartConfig = {
-	won: { label: "Closed won", color: "var(--success)" },
-	created: { label: "New pipeline", color: "var(--chart-1)" },
+	won: { label: "Activé", color: "var(--success)" },
+	created: { label: "Nouveau pipeline", color: "var(--chart-1)" },
 };
 
 function changeDelta(
@@ -58,44 +58,45 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 	} = summary;
 
 	const money = (cents: number) => formatMoneyCompact(cents, reportingCurrency);
-	const exact = (value: unknown) =>
-		formatMoney(
-			typeof value === "number" ? value : Number(value),
-			reportingCurrency,
-		);
+	const exact = (value: number | string) =>
+		formatMoney(Number(value), reportingCurrency);
 
 	const hasTrend = trend.some((point) => point.won > 0 || point.created > 0);
 
-	const stageSlices = pipeline.stages
-		.map((stage) => ({
-			key: stage.stage,
-			label: dealStageLabel(stage.stage),
-			value: stage.valueCents,
-			color: dealStageColor(stage.stage),
-			count: stage.count,
-		}))
-		.filter((slice) => slice.value > 0);
+	const stageSlices = pipeline.stages.flatMap((stage) =>
+		stage.valueCents > 0
+			? [
+					{
+						key: stage.stage,
+						label: dealStageLabel(stage.stage),
+						value: stage.valueCents,
+						color: dealStageColor(stage.stage),
+						count: stage.count,
+					},
+				]
+			: [],
+	);
 
 	return (
 		<div className="flex flex-col gap-6">
 			<StatGroup>
 				<StatCard
-					label="Closed won this month"
+					label="Activé ce mois-ci"
 					value={money(wonThisMonth.valueCents)}
 					delta={changeDelta(
 						wonThisMonth.valueCents,
 						wonPrevMonth.valueCents,
-						"vs. last month",
+						"vs. mois dernier",
 					)}
-					description={`${formatCount(wonThisMonth.count, "deal")} · ${money(wonPrevMonth.valueCents)} last month`}
+					description={`${formatCount(wonThisMonth.count, "opportunité")} · ${money(wonPrevMonth.valueCents)} le mois dernier`}
 				/>
 				<StatCard
-					label="Open pipeline"
+					label="Pipeline ouvert"
 					value={money(pipeline.totalCents)}
-					description={`${formatCount(pipeline.totalDeals, "deal")} in progress · ${money(closingThisMonthTotal.valueCents)} due this month`}
+					description={`${formatCount(pipeline.totalDeals, "opportunité")} en cours · ${money(closingThisMonthTotal.valueCents)} attendus ce mois-ci`}
 				/>
 				<StatCard
-					label={`Win rate (${performance.windowDays}d)`}
+					label={`Taux de réussite (${performance.windowDays} j)`}
 					value={
 						performance.winRate === null
 							? "—"
@@ -103,12 +104,12 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 					}
 					description={
 						performance.wins + performance.losses === 0
-							? "Nothing has closed yet"
+							? "Rien de clôturé pour l'instant"
 							: `${performance.wins} won · ${performance.losses} lost`
 					}
 				/>
 				<StatCard
-					label={`Average deal (${performance.windowDays}d)`}
+					label={`Opportunité moyenne (${performance.windowDays} j)`}
 					value={
 						performance.avgDealCents === null
 							? "—"
@@ -116,7 +117,7 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 					}
 					description={
 						performance.avgCycleDays === null
-							? "No wins to measure"
+							? "Aucun gain à mesurer"
 							: `${performance.avgCycleDays}-day average cycle`
 					}
 				/>
@@ -134,7 +135,7 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 						href={workspaceUrl("/settings/currencies")}
 						className="underline hover:no-underline"
 					>
-						Set one
+						En définir un
 					</Link>
 					.
 				</p>
@@ -142,8 +143,8 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 
 			<DashboardRow split="hero">
 				<ChartPanel
-					title="Closed won vs. new pipeline"
-					description="Last six months, by the month a deal closed or was created"
+					title="Activé par rapport au nouveau pipeline"
+					description="Six derniers mois, par mois de création ou de clôture"
 				>
 					{hasTrend ? (
 						<div className="flex flex-1 flex-col justify-center py-4">
@@ -159,13 +160,13 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 							/>
 						</div>
 					) : (
-						<EmptyChart label="No deals closed or created yet" />
+						<EmptyChart label="Aucune opportunité créée ou clôturée" />
 					)}
 				</ChartPanel>
 
 				<ChartPanel
-					title="Open pipeline by stage"
-					description="Where the value sits right now"
+					title="Pipeline ouvert par étape"
+					description="Où se trouve la valeur en ce moment"
 				>
 					{stageSlices.length > 0 ? (
 						<div className="flex flex-1 flex-col justify-between gap-1 pt-4">
@@ -203,7 +204,7 @@ export function SalesDashboard({ summary }: { summary: Summary }) {
 							</ul>
 						</div>
 					) : (
-						<EmptyChart label="Nothing open" />
+						<EmptyChart label="Rien d'ouvert" />
 					)}
 				</ChartPanel>
 			</DashboardRow>

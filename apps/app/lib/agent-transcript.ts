@@ -1,14 +1,44 @@
-import type { EveMessage, EveMessagePart } from "eve/react";
+import {
+	type EveStreamEvent,
+	eveTurnFailure,
+	eveTurnReference,
+} from "@crm/validation/eve-stream";
+import {
+	type EveToolInput,
+	type EveToolOutcome,
+	type EveToolOutput,
+	eveToolInput,
+	eveToolOutcome,
+	eveToolOutput,
+} from "@crm/validation/eve-tool";
+import type { MessageStreamEvent } from "eve/client";
+import {
+	defaultMessageReducer,
+	type EveMessage,
+	type EveMessageInputRequest,
+	type EveMessagePart,
+} from "eve/react";
+import { z } from "zod";
 
 export type TranscriptItem =
 	| { kind: "said"; id: string; mine: boolean; text: string }
+	| { kind: "reasoned"; id: string; streaming: boolean; text: string }
+	| {
+			kind: "asked";
+			id: string;
+			question: EveMessageInputRequest;
+	  }
 	| {
 			kind: "did";
 			id: string;
 			label: string;
+			input: EveToolInput;
+			output: EveToolOutput;
 			tone: Tone;
 			pending: boolean;
 			sources: Source[];
+			tool: string;
+			errorText: string | null;
 	  };
 
 export type Tone = "neutral" | "success" | "warning";
@@ -19,7 +49,14 @@ export type Source = {
 	network: "linkedin" | "github" | "web";
 };
 
-const VERBS: Record<string, string> = {
+export type AgentTurnFailure = {
+	code: string;
+	kind: "rate-limit" | "restricted" | "credits" | "unknown";
+};
+
+type ToolVerbs = Record<string, string>;
+
+const VERBS: ToolVerbs = {
 	read_crm_history: "Read our emails and meetings with them",
 	read_company_history: "Read everything we have on the company",
 	read_deal_history: "Read the deal and where it has been",
@@ -39,7 +76,9 @@ const VERBS: Record<string, string> = {
 	enrich_company: "Looked up the company",
 	schedule_recheck: "Decided when to look again",
 	record_job_change: "Raised a job change",
+	list_deals: "Reviewed the deal pipeline",
 	list_outstanding_work: "Looked for outstanding work",
+	set_chat_title: "Named this chat",
 	list_fields: "Read what this workspace tracks",
 	set_field_value: "Filled in a custom field",
 	manage_fields: "Changed what the CRM tracks",
@@ -70,11 +109,109 @@ export type TranscriptMessage = {
 	items: TranscriptItem[];
 };
 
+export type ConversationTimelineItem<
+	TSubmission extends { id: string; createdAt: string },
+> =
+	| { kind: "submission"; id: string; submission: TSubmission }
+	| { kind: "assistant"; id: string; message: EveMessage };
+
+export function messagesFromEvents(
+	events: readonly MessageStreamEvent[],
+): readonly EveMessage[] {
+	const reducer = defaultMessageReducer();
+	let data = reducer.initial();
+
+	for (const event of events) data = reducer.reduce(data, event);
+
+	return data.messages;
+}
+
+const SETTLED_EVENT_TYPES = new Set([
+	"input.requested",
+	"session.completed",
+	"session.failed",
+	"session.waiting",
+	"turn.cancelled",
+]);
+
+export function eventStreamSettled(
+	events: readonly { type: string }[],
+): boolean {
+	const last = events.at(-1);
+	return Boolean(last && SETTLED_EVENT_TYPES.has(last.type));
+}
+
+export function conversationTimeline<
+	TSubmission extends { id: string; createdAt: string },
+>(
+	submissions: readonly TSubmission[],
+	events: readonly MessageStreamEvent[],
+	messages: readonly EveMessage[],
+): ConversationTimelineItem<TSubmission>[] {
+	const turnTimes = new Map<string, number>();
+
+	for (const event of events) {
+		const { turnId } = eveTurnReference.parse(
+			"data" in event ? event.data : undefined,
+		);
+		if (!turnId || turnTimes.has(turnId)) continue;
+		turnTimes.set(turnId, timestampOf(event.meta.at));
+	}
+
+	const assistantRows: Array<{
+		kind: "assistant";
+		id: string;
+		message: EveMessage;
+		at: number;
+		index: number;
+	}> = [];
+	for (const [index, message] of messages.entries()) {
+		if (message.role !== "assistant") continue;
+		assistantRows.push({
+			kind: "assistant",
+			id: `assistant:${message.id}`,
+			message,
+			at:
+				turnTimes.get(message.metadata?.turnId ?? "") ??
+				Number.POSITIVE_INFINITY,
+			index,
+		});
+	}
+
+	const rows = [
+		...submissions.map((submission, index) => ({
+			kind: "submission" as const,
+			id: `submission:${submission.id}`,
+			submission,
+			at: timestampOf(submission.createdAt),
+			index,
+		})),
+		...assistantRows,
+	];
+
+	rows.sort((a, b) =>
+		a.at !== b.at
+			? a.at - b.at
+			: a.kind === b.kind
+				? a.index - b.index
+				: a.kind === "submission"
+					? -1
+					: 1,
+	);
+
+	return rows.map((row) =>
+		row.kind === "submission"
+			? { kind: row.kind, id: row.id, submission: row.submission }
+			: { kind: row.kind, id: row.id, message: row.message },
+	);
+}
+
 export function toTranscript(
 	messages: readonly EveMessage[],
 ): TranscriptMessage[] {
-	return messages
-		.map((message) => ({
+	const transcript: TranscriptMessage[] = [];
+	for (const message of messages) {
+		const row = {
 			id: message.id,
 			mine: message.role === "user",
 			items: message.parts.flatMap((part, index): TranscriptItem[] => {
@@ -86,26 +223,55 @@ export function toTranscript(
 					return [{ kind: "said", id, mine: message.role === "user", text }];
 				}
 
+				if (part.type === "reasoning") {
+					const text = part.text.trim();
+					if (!text) return [];
+					return [
+						{
+							kind: "reasoned",
+							id,
+							streaming: part.state === "streaming",
+							text,
+						},
+					];
+				}
+
+				if (part.type === "dynamic-tool") {
+					const request = part.toolMetadata?.eve?.inputRequest;
+					if (request?.kind === "question") {
+						return [{ kind: "asked", id, question: request }];
+					}
+				}
+
 				if (part.type.startsWith("tool-") || part.type === "dynamic-tool") {
 					const state = "state" in part ? part.state : undefined;
+					const tool = toolName(part);
 
 					return [
 						{
 							kind: "did",
 							id,
 							label: describe(part),
+							input: input(part),
+							output: output(part),
+							errorText: errorTextOf(part),
 							tone: outcomeTone(part),
 							pending:
-								state === "input-streaming" || state === "input-available",
+								state === "input-streaming" ||
+								state === "input-available" ||
+								state === "approval-requested",
 							sources: sourcesOf(part),
+							tool,
 						},
 					];
 				}
 
 				return [];
 			}),
-		}))
-		.filter((message) => message.items.length > 0);
+		};
+		if (row.items.length > 0) transcript.push(row);
+	}
+	return transcript;
 }
 
 function partId(
@@ -113,18 +279,13 @@ function partId(
 	part: EveMessagePart,
 	index: number,
 ): string {
-	const callId =
-		"toolCallId" in part && typeof part.toolCallId === "string"
-			? part.toolCallId
-			: null;
+	const callId = "toolCallId" in part ? part.toolCallId : null;
 
 	return callId ? `${messageId}:${callId}` : `${messageId}:${index}`;
 }
 
 export function toolName(part: EveMessagePart): string {
-	if (part.type === "dynamic-tool" && "toolName" in part) {
-		return String(part.toolName);
-	}
+	if (part.type === "dynamic-tool") return part.toolName;
 	return part.type.replace(/^tool-/, "");
 }
 
@@ -133,15 +294,15 @@ export const TOOL_VERBS = VERBS;
 export function describe(part: EveMessagePart): string {
 	const tool = toolName(part);
 	const verb = VERBS[tool] ?? humanise(tool);
-	const reason = output(part)?.reason;
+	const reason = outcome(part)?.reason ?? null;
 
-	return typeof reason === "string" ? `${verb} — ${reason}` : verb;
+	return reason === null ? verb : `${verb} — ${reason}`;
 }
 
 export function outcomeTone(part: EveMessagePart): Tone {
 	if ("state" in part && part.state === "output-error") return "warning";
 
-	const result = output(part);
+	const result = outcome(part);
 	if (!result) return "neutral";
 
 	if (result.applied === true || result.written === true) return "success";
@@ -151,15 +312,12 @@ export function outcomeTone(part: EveMessagePart): Tone {
 }
 
 export function sourcesOf(part: EveMessagePart): Source[] {
-	const result = output(part);
+	const result = outcome(part);
 	if (!result) return [];
 
 	const urls = new Set<string>();
-	for (const key of ["sourceUrl", "profileUrl", "url"]) {
-		const value = result[key];
-		if (typeof value === "string" && /^https?:\/\//.test(value)) {
-			urls.add(value);
-		}
+	for (const link of [result.sourceUrl, result.profileUrl, result.url]) {
+		if (link !== null) urls.add(link);
 	}
 
 	return [...urls].map((url) => {
@@ -178,19 +336,76 @@ export function sourcesOf(part: EveMessagePart): Source[] {
 
 export function pendingQuestion(messages: readonly EveMessage[]) {
 	for (const part of messages.at(-1)?.parts ?? []) {
-		if (part.type !== "dynamic-tool") continue;
+		if (part.type !== "dynamic-tool" || part.state !== "approval-requested") {
+			continue;
+		}
 
 		const request = part.toolMetadata?.eve?.inputRequest;
-		if (request) return request;
+		if (request?.kind === "question") return request;
 	}
 
 	return null;
 }
 
-function output(part: EveMessagePart): Record<string, unknown> | null {
-	return "output" in part && part.output && typeof part.output === "object"
-		? (part.output as Record<string, unknown>)
-		: null;
+export function latestTurnFailure(
+	events: readonly EveStreamEvent[],
+): AgentTurnFailure | null {
+	for (let index = events.length - 1; index >= 0; index -= 1) {
+		const event = events[index];
+		if (!event) continue;
+		if (event.type === "turn.completed" || event.type === "turn.started") {
+			return null;
+		}
+		if (event.type !== "turn.failed" && event.type !== "session.failed") {
+			continue;
+		}
+
+		const failure = eveTurnFailure.parse(event.data);
+		const message = failure.message ?? "";
+
+		return {
+			code: failure.code ?? "AGENT_FAILED",
+			kind: /free tier users do not have access|RestrictedModelsError/i.test(
+				message,
+			)
+				? "restricted"
+				: /GatewayRateLimitError|free tier requests.*rate-?limited/i.test(
+							message,
+						)
+					? "rate-limit"
+					: /credits?|quota|billing|usage limit/i.test(message)
+						? "credits"
+						: "unknown",
+		};
+	}
+
+	return null;
+}
+
+function payloadOf(part: EveMessagePart) {
+	return "output" in part ? part.output : undefined;
+}
+
+function output(part: EveMessagePart): EveToolOutput {
+	return eveToolOutput.parse(payloadOf(part));
+}
+
+function outcome(part: EveMessagePart): EveToolOutcome {
+	return eveToolOutcome.parse(payloadOf(part));
+}
+
+function input(part: EveMessagePart): EveToolInput {
+	return eveToolInput.parse("input" in part ? part.input : undefined);
+}
+
+function errorTextOf(part: EveMessagePart): string | null {
+	const text = "errorText" in part ? part.errorText : undefined;
+	return text?.trim() ? text : null;
+}
+
+function timestampOf(value: string): number {
+	const timestamp = Date.parse(value);
+	return Number.isFinite(timestamp) ? timestamp : Number.POSITIVE_INFINITY;
 }
 
 function hostOf(url: string): string {
@@ -201,7 +416,224 @@ function hostOf(url: string): string {
 	}
 }
 
+export type DealListItem = {
+	id: string;
+	name: string;
+	stage: string;
+	amount: number | null;
+	currency: string;
+	company: {
+		id: string;
+		name: string;
+		domain: string | null;
+		iconUrl: string | null;
+		iconDarkUrl: string | null;
+		iconTone: string | null;
+		logoUrl: string | null;
+	};
+	owner: {
+		id: string;
+		name: string;
+		email: string;
+		image: string | null;
+	} | null;
+	daysSinceLastActivity: number;
+	neverActive: boolean;
+	expectedCloseDate: string | null;
+};
+
+export type DealListResult = {
+	asOf: string;
+	criteria: {
+		status: string;
+		inactiveForDays: number | null;
+		companyId: string | null;
+		ownerId: string | null;
+	};
+	deals: DealListItem[];
+	hasMore: boolean;
+};
+
+const requiredText = z.string().min(1);
+
+const finiteNumber = z.number().refine((value) => Number.isFinite(value));
+
+const optionalText = z.string().min(1).nullable().catch(null);
+
+const dealListItem = z.object({
+	id: requiredText,
+	name: requiredText,
+	stage: requiredText,
+	amount: finiteNumber.nullable(),
+	currency: requiredText,
+	company: z.object({
+		id: requiredText,
+		name: requiredText,
+		domain: optionalText,
+		iconUrl: optionalText,
+		iconDarkUrl: optionalText,
+		iconTone: optionalText,
+		logoUrl: optionalText,
+	}),
+	owner: z
+		.object({
+			id: requiredText,
+			name: requiredText,
+			email: requiredText,
+			image: optionalText,
+		})
+		.nullable(),
+	daysSinceLastActivity: finiteNumber,
+	neverActive: z.boolean().catch(false),
+	expectedCloseDate: requiredText.nullable(),
+});
+
+const dealListResult = z
+	.object({
+		asOf: requiredText,
+		criteria: z.object({
+			status: requiredText,
+			inactiveForDays: finiteNumber.nullable(),
+			companyId: requiredText.nullable(),
+			ownerId: requiredText.nullable(),
+		}),
+		deals: z.array(dealListItem),
+		hasMore: z.boolean().catch(false),
+	})
+	.nullable()
+	.catch(null);
+
+export function dealListResultOf(value: EveToolOutput): DealListResult | null {
+	return dealListResult.parse(value);
+}
+
+export function groupDealListPages(
+	pages: readonly { itemId: string; value: DealListResult }[],
+): { itemId: string; value: DealListResult }[] {
+	const groups = new Map<
+		string,
+		{ itemId: string; value: DealListResult; order: number }
+	>();
+
+	for (const [index, page] of pages.entries()) {
+		const key = JSON.stringify(page.value.criteria);
+		const previous = groups.get(key);
+		const [merged] = mergeDealListResultPages(
+			previous ? [previous.value, page.value] : [page.value],
+		);
+		if (!merged) continue;
+
+		groups.set(key, {
+			itemId: page.itemId,
+			value: merged,
+			order: previous?.order ?? index,
+		});
+	}
+
+	return [...groups.values()]
+		.sort((left, right) => left.order - right.order)
+		.map(({ itemId, value }) => ({ itemId, value }));
+}
+
+export function mergeDealListResultPages(
+	results: readonly DealListResult[],
+): DealListResult[] {
+	const groups = new Map<string, DealListResult>();
+	for (const result of results) {
+		const key = JSON.stringify(result.criteria);
+		const previous = groups.get(key);
+		const deals = new Map(
+			previous?.deals.map((deal) => [deal.id, deal] as const),
+		);
+		for (const deal of result.deals) deals.set(deal.id, deal);
+
+		groups.set(key, {
+			...result,
+			deals: [...deals.values()],
+		});
+	}
+
+	return [...groups.values()];
+}
+
+function stripMarkdownTables(markdown: string): string {
+	const lines = markdown.split("\n");
+	const kept: string[] = [];
+
+	for (let index = 0; index < lines.length; index += 1) {
+		const line = lines[index] ?? "";
+		const separator = lines[index + 1] ?? "";
+
+		if (line.includes("|") && isMarkdownTableSeparator(separator)) {
+			index += 1;
+			while (index + 1 < lines.length) {
+				const nextLine = lines[index + 1];
+				if (nextLine === undefined || !isMarkdownTableRow(nextLine)) break;
+				index += 1;
+			}
+			if (kept.at(-1) !== "") kept.push("");
+			continue;
+		}
+
+		kept.push(line);
+	}
+
+	return kept
+		.join("\n")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+}
+
+export type MarkdownTableSplit = {
+	after: string;
+	before: string;
+	found: boolean;
+};
+
+export function splitMarkdownTable(markdown: string): MarkdownTableSplit {
+	const lines = markdown.split("\n");
+
+	for (let index = 0; index < lines.length - 1; index += 1) {
+		const line = lines[index] ?? "";
+		const separator = lines[index + 1] ?? "";
+		if (!line.includes("|") || !isMarkdownTableSeparator(separator)) continue;
+
+		let end = index + 2;
+		while (end < lines.length) {
+			const row = lines[end];
+			if (row === undefined || !isMarkdownTableRow(row)) break;
+			end += 1;
+		}
+
+		return {
+			before: normaliseMarkdown(lines.slice(0, index).join("\n")),
+			after: stripMarkdownTables(lines.slice(end).join("\n")),
+			found: true,
+		};
+	}
+
+	return { before: "", after: normaliseMarkdown(markdown), found: false };
+}
+
+function isMarkdownTableSeparator(line: string): boolean {
+	return /^\s*\|?\s*:?-{3,}:?(?:\s*\|\s*:?-{3,}:?)+\s*\|?\s*$/.test(line);
+}
+
+function isMarkdownTableRow(line: string): boolean {
+	const trimmed = line.trim();
+	return trimmed.includes("|") && !isMarkdownTableSeparator(trimmed);
+}
+
+function normaliseMarkdown(markdown: string): string {
+	return markdown.replace(/\n{3,}/g, "\n\n").trim();
+}
+
 export const NEW_THREAD = "new";
+
+export type ResolvedThread<T> = {
+	openId: string | null;
+	current: T | null;
+};
 
 export function resolveThread<T extends { id: string }>({
 	conversations,
@@ -211,7 +643,7 @@ export function resolveThread<T extends { id: string }>({
 	conversations: readonly T[];
 	fromUrl: string | null;
 	landedOn: string | null;
-}): { openId: string | null; current: T | null } {
+}): ResolvedThread<T> {
 	const openId = fromUrl ?? landedOn;
 
 	if (!openId || openId === NEW_THREAD) return { openId, current: null };

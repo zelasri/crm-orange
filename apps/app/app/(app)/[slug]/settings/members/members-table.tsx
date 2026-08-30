@@ -15,11 +15,11 @@ import {
 } from "@crm/ui/components/dropdown-menu";
 import { Icon } from "@crm/ui/components/icon";
 import { PersonAvatar } from "@crm/ui/components/person-avatar";
-import { relativeTimeFromIso } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ListSearch } from "@/components/data-table/list-search";
 import { useTableQuery } from "@/components/data-table/use-table-query";
+import { LocalRelativeTime } from "@/components/local-date-time";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
@@ -43,7 +43,7 @@ function columns(
 	return [
 		{
 			id: "name",
-			header: "Name",
+			header: "Nom",
 			sortable: true,
 			hideable: false,
 			width: "w-[34%]",
@@ -57,14 +57,14 @@ function columns(
 					/>
 					<span className="truncate font-medium">{row.name}</span>
 					{row.isViewer ? (
-						<span className="text-muted-foreground text-xs">You</span>
+						<span className="text-muted-foreground text-xs">Vous</span>
 					) : null}
 				</span>
 			),
 		},
 		{
 			id: "email",
-			header: "Email",
+			header: "E-mail",
 			sortable: true,
 			width: "w-[32%]",
 			hideBelow: "md",
@@ -74,7 +74,7 @@ function columns(
 		},
 		{
 			id: "role",
-			header: "Role",
+			header: "Rôle",
 			sortable: true,
 			width: "w-[14%]",
 			cell: (row) => (
@@ -84,14 +84,14 @@ function columns(
 		{
 			id: "joinedAt",
 			header: "Joined",
-			label: "Joined date",
+			label: "Date d'arrivée",
 			sortable: true,
 			align: "right",
 			width: "w-[14%]",
 			hideBelow: "sm",
 			cell: (row) => (
-				<span className="text-muted-foreground" suppressHydrationWarning>
-					{relativeTimeFromIso(row.joinedAt)}
+				<span className="text-muted-foreground">
+					<LocalRelativeTime date={row.joinedAt} />
 				</span>
 			),
 		},
@@ -158,17 +158,19 @@ export function MembersTable() {
 	const facets: DataTableFacet[] = [
 		{
 			id: "role",
-			label: "Role",
-			options: (Object.keys(ROLE_LABEL) as Role[])
-				.map((role) => ({ value: role, label: ROLE_LABEL[role] }))
-				.filter((option) => (facetCounts?.role?.[option.value] ?? 0) > 0),
+			label: "Rôle",
+			options: (Object.keys(ROLE_LABEL) as Role[]).flatMap((role) =>
+				(facetCounts?.role?.[role] ?? 0) > 0
+					? [{ value: role, label: ROLE_LABEL[role] }]
+					: [],
+			),
 		},
 	];
 
 	return (
 		<DataTable
 			query={query}
-			search={<ListSearch placeholder="Search by name or email…" />}
+			search={<ListSearch placeholder="Rechercher par nom ou e-mail…" />}
 			columns={columns(
 				workspace.data?.canChangeRoles ?? false,
 				(member, role) => setRole.mutate({ memberId: member.id, role }),

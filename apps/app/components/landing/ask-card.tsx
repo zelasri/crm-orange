@@ -24,7 +24,7 @@ export function AskCard() {
 	return (
 		<BentoCard className="grow gap-6">
 			<CardHeading
-				title="Ask any record a question"
+				title="Poser une question à n'importe quel enregistrement"
 				body="It reads their site and our own history with them, and shows its working."
 			/>
 

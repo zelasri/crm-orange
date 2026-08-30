@@ -17,7 +17,7 @@ export function AgentSection() {
 		<section className="relative flex w-full shrink-0 flex-col items-center px-6 pt-20 md:pt-30">
 			<div className="flex w-full max-w-6xl flex-col gap-12">
 				<SectionHeading
-					title="Agents that automate your CRM."
+					title="Des agents qui automatisent votre CRM."
 					lede="Describe how your CRM should act. Create agents to automate every process."
 				/>
 
@@ -39,7 +39,7 @@ function Composer() {
 		<div className="flex min-h-24 w-3xl max-w-full shrink-0 select-none flex-col justify-between rounded-lg border border-[#3D3D3D] bg-muted p-[11px]">
 			<p className="flex flex-wrap items-center gap-1 p-1 text-[13px]/6">
 				<span className="text-[#00805E]">/Create agent</span>
-				<span className="text-white">Send a new message to</span>
+				<span className="text-white">Envoyer un nouveau message à</span>
 				<Chip className="gap-1 text-white">
 					<SlackLogo className="size-[15px] shrink-0" />
 					Slack
@@ -73,7 +73,7 @@ function SuggestedActions() {
 	return (
 		<div className="flex w-3xl max-w-full shrink-0 select-none flex-col pt-1">
 			<div className="flex h-7 shrink-0 items-center gap-1.5 text-muted-foreground">
-				<span className="text-[13px]/4">Suggested actions</span>
+				<span className="text-[13px]/4">Actions suggérées</span>
 				<ChevronDown size={12} />
 			</div>
 
@@ -88,7 +88,7 @@ function SuggestedActions() {
 				</span>
 				<Chip className="gap-1.5 px-2">
 					<span className="size-1.5 shrink-0 rounded-full bg-success" />
-					Closed won
+					Activé
 				</Chip>
 			</SuggestedAction>
 

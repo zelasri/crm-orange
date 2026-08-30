@@ -19,7 +19,9 @@ type Row = {
 	provider: string | null;
 };
 
-function fakeDb(rows: Row[]): { db: Db; calls: number } {
+type FakeDb = { db: Db; calls: number };
+
+function fakeDb(rows: Row[]): FakeDb {
 	const state = { calls: 0 };
 
 	const db = {
@@ -60,8 +62,9 @@ describe("normalizeCurrency and isCurrencyCode", () => {
 		}
 	});
 
-	it("offers only the eleven currencies most of the world trades in", () => {
+	it("offers only the twelve currencies most of the world trades in", () => {
 		expect(CURRENCIES.map((entry) => entry.code)).toEqual([
+			"MAD",
 			"USD",
 			"EUR",
 			"JPY",

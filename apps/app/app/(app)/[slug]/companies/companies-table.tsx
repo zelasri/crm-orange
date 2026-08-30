@@ -1,5 +1,7 @@
 "use client";
 
+import Archive from "@carbon/icons-react/es/Archive";
+import { Button } from "@crm/ui/components/button";
 import {
 	DataTable,
 	type DataTableColumn,
@@ -11,21 +13,24 @@ import {
 	type EntityLogoTone,
 } from "@crm/ui/components/entity-logo";
 import { useTableSelection } from "@crm/ui/hooks/use-table-selection";
-import { relativeTimeFromIso } from "@crm/ui/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import {
-	ENRICHMENT_FACET_OPTIONS,
-	ENRICHMENT_POLL_MS,
-	EnrichmentIndicator,
-	isEnriching,
-} from "@/components/crm/enrichment-status";
+import { EnrichmentIndicator } from "@/components/crm/enrichment-status";
 import { useFieldColumns } from "@/components/crm/fields/field-columns";
+import { useFieldFacets } from "@/components/crm/fields/field-facets";
 import { OwnerCell } from "@/components/crm/owner-cell";
 import { usePrefetchRecord } from "@/components/crm/record-sheet/record-prefetch";
 import { useOpenRecord } from "@/components/crm/record-sheet/record-stack";
 import { ListSearch } from "@/components/data-table/list-search";
+import { SavedViewsMenu } from "@/components/data-table/saved-views-menu";
 import { useTableQuery } from "@/components/data-table/use-table-query";
+import { LocalRelativeTime } from "@/components/local-date-time";
+import { ACTIVITY_FACET_OPTIONS } from "@/lib/activity-recency";
+import {
+	ENRICHMENT_FACET_OPTIONS,
+	ENRICHMENT_POLL_MS,
+	isEnriching,
+} from "@/lib/enrichment-status";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
 import { CompaniesBulkActions } from "./companies-bulk-actions";
@@ -36,7 +41,7 @@ type CompanyRow = RouterOutputs["companies"]["list"]["rows"][number];
 const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	{
 		id: "name",
-		header: "Company",
+		header: "Entreprise",
 		sortable: true,
 		hideable: false,
 		width: "w-[26%]",
@@ -55,7 +60,7 @@ const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	},
 	{
 		id: "domain",
-		header: "Domain",
+		header: "Domaine",
 		sortable: true,
 		width: "w-[16%]",
 		hideBelow: "md",
@@ -68,7 +73,7 @@ const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	},
 	{
 		id: "industry",
-		header: "Industry",
+		header: "Secteur",
 		sortable: true,
 		width: "w-[16%]",
 		hideBelow: "lg",
@@ -81,7 +86,7 @@ const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	},
 	{
 		id: "owner",
-		header: "Owner",
+		header: "Responsable",
 		sortable: true,
 		width: "w-[16%]",
 		hideBelow: "md",
@@ -98,7 +103,7 @@ const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	},
 	{
 		id: "deals",
-		header: "Open deals",
+		header: "Opportunités ouvertes",
 		sortable: true,
 		align: "right",
 		width: "w-[9%]",
@@ -106,35 +111,39 @@ const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	},
 	{
 		id: "createdAt",
-		header: "Created",
-		label: "Created date",
+		header: "Créé",
+		label: "Date de création",
 		sortable: true,
 		align: "right",
 		width: "w-[10%]",
 		defaultHidden: true,
 		cell: (row) => (
-			<span className="text-muted-foreground" suppressHydrationWarning>
-				{relativeTimeFromIso(row.createdAt)}
+			<span className="text-muted-foreground">
+				<LocalRelativeTime date={row.createdAt} />
 			</span>
 		),
 	},
 	{
 		id: "lastActivity",
-		header: "Last activity",
+		header: "Dernière activité",
 		sortable: true,
 		align: "right",
 		width: "w-[12%]",
 		hideBelow: "sm",
 		cell: (row) => (
-			<span className="text-muted-foreground" suppressHydrationWarning>
-				{relativeTimeFromIso(row.lastActivityAt)}
+			<span className="text-muted-foreground">
+				{row.lastActivityAt ? (
+					<LocalRelativeTime date={row.lastActivityAt} />
+				) : (
+					<EmptyCellValue />
+				)}
 			</span>
 		),
 	},
 	{
 		id: "enrichment",
-		header: "Enrichment",
-		label: "Enrichment status",
+		header: "Enrichissement",
+		label: "Statut d'enrichissement",
 		defaultHidden: true,
 		width: "w-[14%]",
 		cell: (row) => (
@@ -143,11 +152,30 @@ const COLUMNS: DataTableColumn<CompanyRow>[] = [
 	},
 ];
 
+const ARCHIVED_COLUMN: DataTableColumn<CompanyRow> = {
+	id: "archivedAt",
+	header: "Archivés",
+	label: "Date d'archivage",
+	sortable: true,
+	align: "right",
+	width: "w-[12%]",
+	cell: (row) => (
+		<span className="text-muted-foreground">
+			{row.archivedAt ? (
+				<LocalRelativeTime date={row.archivedAt} />
+			) : (
+				<EmptyCellValue />
+			)}
+		</span>
+	),
+};
+
 export function CompaniesTable() {
 	const openRecord = useOpenRecord();
 	const trpc = useTRPC();
 	const prefetchRecord = usePrefetchRecord();
-	const { query, input } = useTableQuery(companiesSearchParams);
+	const table = useTableQuery(companiesSearchParams);
+	const { query, input, setArchived } = table;
 
 	const companies = useQuery({
 		...trpc.companies.list.queryOptions(input),
@@ -167,13 +195,14 @@ export function CompaniesTable() {
 	);
 
 	const facetCounts = companies.data?.facetCounts;
+	const fieldFacets = useFieldFacets("COMPANY", facetCounts);
 
 	const facets: DataTableFacet[] = [
 		{
 			id: "owner",
-			label: "Owner",
+			label: "Responsable",
 			options: [
-				{ value: "unassigned", label: "Unassigned" },
+				{ value: "unassigned", label: "Non attribué" },
 				...(users.data ?? []).map((user) => ({
 					value: user.id,
 					label: user.name,
@@ -182,27 +211,57 @@ export function CompaniesTable() {
 		},
 		{
 			id: "industry",
-			label: "Industry",
+			label: "Secteur",
 			options: Object.keys(facetCounts?.industry ?? {})
 				.sort()
 				.map((value) => ({ value, label: value })),
 		},
 		{
 			id: "enrichment",
-			label: "Enrichment",
+			label: "Enrichissement",
 			options: ENRICHMENT_FACET_OPTIONS.filter(
 				(option) => (facetCounts?.enrichment?.[option.value] ?? 0) > 0,
 			),
 		},
+		{
+			id: "activity",
+			label: "Activité",
+			options: ACTIVITY_FACET_OPTIONS.filter(
+				(option) => (facetCounts?.activity?.[option.value] ?? 0) > 0,
+			),
+		},
+		...fieldFacets,
 	];
 
 	const fieldColumns = useFieldColumns<CompanyRow>("COMPANY");
-	const columns = useMemo(() => [...COLUMNS, ...fieldColumns], [fieldColumns]);
+	const columns = useMemo(
+		() =>
+			input.archived
+				? [...COLUMNS, ARCHIVED_COLUMN, ...fieldColumns]
+				: [...COLUMNS, ...fieldColumns],
+		[fieldColumns, input.archived],
+	);
 
 	return (
 		<DataTable
 			query={query}
-			search={<ListSearch placeholder="Search companies by name or domain…" />}
+			search={
+				<ListSearch placeholder="Rechercher une entreprise par nom ou domaine…" />
+			}
+			actions={
+				<>
+					<SavedViewsMenu entity="COMPANY" table={table} />
+					<Button
+						variant={input.archived ? "contrast" : "outline"}
+						size="sm"
+						className="justify-start sm:justify-center"
+						onClick={() => setArchived(!input.archived)}
+					>
+						<Archive data-icon="inline-start" />
+						Archivés
+					</Button>
+				</>
+			}
 			columns={columns}
 			rows={rows}
 			total={companies.data?.total ?? 0}
@@ -211,7 +270,11 @@ export function CompaniesTable() {
 			selection={{
 				state: selection,
 				actions: (
-					<CompaniesBulkActions ids={selection.ids} onDone={selection.clear} />
+					<CompaniesBulkActions
+						ids={selection.ids}
+						onDone={selection.clear}
+						archived={input.archived}
+					/>
 				),
 				rowLabel: (row) => row.name,
 			}}
@@ -219,7 +282,11 @@ export function CompaniesTable() {
 			loading={companies.isFetching}
 			onRowHover={(row) => prefetchRecord({ kind: "company", id: row.id })}
 			onRowClick={(row) => openRecord({ kind: "company", id: row.id })}
-			empty="No companies match this view."
+			empty={
+				input.archived
+					? "Aucune entreprise archivée."
+					: "Aucune entreprise ne correspond à cette vue."
+			}
 		/>
 	);
 }

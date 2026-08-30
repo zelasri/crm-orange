@@ -2,16 +2,17 @@
 
 import { ToggleGroup, ToggleGroupItem } from "@crm/ui/components/toggle-group";
 import { useQueryState } from "nuqs";
+import { SEARCH_PARAM } from "@/lib/search-param-keys";
 import {
 	OVERVIEW_SCOPES,
 	type OverviewScope,
 	overviewParsers,
 } from "./overview-search-params";
 
-const LABELS: Record<OverviewScope, string> = {
-	me: "Me",
-	everyone: "Everyone",
-};
+const LABELS = {
+	me: "Moi",
+	everyone: "Tout le monde",
+} satisfies Record<OverviewScope, string>;
 
 function isScope(value: string): value is OverviewScope {
 	return (OVERVIEW_SCOPES as readonly string[]).includes(value);
@@ -25,7 +26,7 @@ export function OverviewScopeToggleFallback() {
 			size="sm"
 			spacing={0}
 			disabled
-			aria-label="Whose numbers to show"
+			aria-label="Quels chiffres afficher"
 		>
 			{OVERVIEW_SCOPES.map((value) => (
 				<ToggleGroupItem key={value} value={value}>
@@ -37,7 +38,10 @@ export function OverviewScopeToggleFallback() {
 }
 
 export function OverviewScopeToggle() {
-	const [scope, setScope] = useQueryState("scope", overviewParsers.scope);
+	const [scope, setScope] = useQueryState(
+		SEARCH_PARAM.overview.scope,
+		overviewParsers[SEARCH_PARAM.overview.scope],
+	);
 
 	return (
 		<ToggleGroup
@@ -49,7 +53,7 @@ export function OverviewScopeToggle() {
 			onValueChange={(next) => {
 				if (isScope(next)) void setScope(next);
 			}}
-			aria-label="Whose numbers to show"
+			aria-label="Quels chiffres afficher"
 		>
 			{OVERVIEW_SCOPES.map((value) => (
 				<ToggleGroupItem key={value} value={value}>

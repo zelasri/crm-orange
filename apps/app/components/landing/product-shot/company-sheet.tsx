@@ -10,17 +10,17 @@ import { OWNER } from "./companies";
 import { CompanyMark } from "./company-mark";
 
 const TABS = [
-	{ label: "Overview" },
+	{ label: "Aperçu" },
 	{ label: "Contacts", count: "1" },
-	{ label: "Deals" },
-	{ label: "Activity" },
+	{ label: "Opportunités" },
+	{ label: "Activité" },
 	{ label: "Agent", active: true },
 ];
 
 const STATS = [
-	{ label: "Open pipeline", value: "$0" },
-	{ label: "Open deals", value: "0" },
-	{ label: "Next close", value: "—", muted: true },
+	{ label: "Pipeline ouvert", value: "$0" },
+	{ label: "Opportunités ouvertes", value: "0" },
+	{ label: "Prochaine clôture", value: "—", muted: true },
 ];
 
 const QUESTIONS = [
@@ -45,7 +45,7 @@ export function CompanySheet() {
 	);
 }
 
-export function SheetHeader({ compact }: { compact?: boolean }) {
+function SheetHeader({ compact }: { compact?: boolean }) {
 	return (
 		<div
 			className={cn(
@@ -69,12 +69,12 @@ export function SheetHeader({ compact }: { compact?: boolean }) {
 					{compact ? null : (
 						<span className="flex h-7 items-center gap-1 rounded-md border border-border bg-muted pr-2.5 pl-1.5 font-medium text-xs/[133%] shadow-2xs">
 							<Renew size={14} className="shrink-0" />
-							Re-enrich
+							Réenrichir
 						</span>
 					)}
 					<span className="flex h-7 items-center gap-1 rounded-md bg-primary pr-2.5 pl-1.5 font-medium text-primary-foreground text-xs/[133%] shadow-2xs">
 						<MagicWand size={14} className="shrink-0" />
-						Research
+						Recherche
 					</span>
 					{compact ? null : (
 						<>
@@ -93,12 +93,12 @@ export function SheetHeader({ compact }: { compact?: boolean }) {
 	);
 }
 
-export function SheetStats({ compact }: { compact?: boolean }) {
+function SheetStats({ compact }: { compact?: boolean }) {
 	if (compact) {
 		return (
 			<div className="grid shrink-0 grid-cols-2 border-border border-b bg-muted/40">
-				<Stat label="Open pipeline" value="$0" className="border-r" />
-				<Stat label="Open deals" value="0" />
+				<Stat label="Pipeline ouvert" value="$0" className="border-r" />
+				<Stat label="Opportunités ouvertes" value="0" />
 			</div>
 		);
 	}
@@ -116,7 +116,9 @@ export function SheetStats({ compact }: { compact?: boolean }) {
 			))}
 
 			<div className="flex min-w-0 grow basis-0 flex-col gap-1 px-5 py-2.5">
-				<p className="line-clamp-1 text-muted-foreground text-xs/5">Owner</p>
+				<p className="line-clamp-1 text-muted-foreground text-xs/5">
+					Responsable
+				</p>
 				<div className="flex min-w-0 items-center gap-2">
 					<Image
 						src={OWNER.avatar}
@@ -165,7 +167,7 @@ function Stat({
 	);
 }
 
-export function SheetTabs({ compact }: { compact?: boolean }) {
+function SheetTabs({ compact }: { compact?: boolean }) {
 	return (
 		<div
 			className={cn(
@@ -192,7 +194,7 @@ export function SheetTabs({ compact }: { compact?: boolean }) {
 	);
 }
 
-export function AgentEmptyState({ compact }: { compact?: boolean }) {
+function AgentEmptyState({ compact }: { compact?: boolean }) {
 	return (
 		<div
 			className={cn(
@@ -207,7 +209,7 @@ export function AgentEmptyState({ compact }: { compact?: boolean }) {
 					</span>
 				</span>
 				<p className="text-center font-medium text-sm/5">
-					Ask about this company
+					Poser une question sur cette entreprise
 				</p>
 				{compact ? null : (
 					<p className="text-center text-muted-foreground text-xs/[19px]">
@@ -231,7 +233,7 @@ export function AgentEmptyState({ compact }: { compact?: boolean }) {
 	);
 }
 
-export function SheetComposer({ compact }: { compact?: boolean }) {
+function SheetComposer({ compact }: { compact?: boolean }) {
 	return (
 		<div
 			className={cn(
@@ -240,9 +242,7 @@ export function SheetComposer({ compact }: { compact?: boolean }) {
 			)}
 		>
 			<div className="flex h-8 min-w-0 grow items-center rounded-md border border-border px-3">
-				<span className="text-muted-foreground text-xs">
-					What do they sell?
-				</span>
+				<span className="text-muted-foreground text-xs">Que vendent-ils ?</span>
 			</div>
 			<span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
 				<Send size={14} />

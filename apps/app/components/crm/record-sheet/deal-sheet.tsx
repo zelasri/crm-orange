@@ -14,20 +14,18 @@ import {
 import { Icon } from "@crm/ui/components/icon";
 import { PersonAvatar } from "@crm/ui/components/person-avatar";
 import { SimpleTable, SimpleTableRow } from "@crm/ui/components/simple-table";
+import { StatusIndicator } from "@crm/ui/components/status-indicator";
 import { TableCell } from "@crm/ui/components/table";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "@crm/ui/components/tooltip";
-import {
-	formatDay,
-	formatMoney,
-	relativeTimeFromIso,
-} from "@crm/ui/lib/format";
+import { formatMoney } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AgentPanel } from "@/components/crm/agent-panel";
+import { InlineCompanyField } from "@/components/crm/company-picker";
 import { contactName } from "@/components/crm/contact-name";
 import { FieldsCog, RecordFields } from "@/components/crm/fields/record-fields";
 import {
@@ -36,7 +34,6 @@ import {
 	InlineSelectField,
 	InlineTextArea,
 	InlineTextCell,
-	savingField,
 	savingValue,
 } from "@/components/crm/inline-field";
 import { OwnerCell } from "@/components/crm/owner-cell";
@@ -53,6 +50,24 @@ import {
 	DetailSheetStats,
 	type DetailSheetTab,
 } from "@/components/detail-sheet";
+import {
+	LocalDateTime,
+	LocalDay,
+	LocalRelativeTime,
+} from "@/components/local-date-time";
+import { savingField } from "@/lib/pending-field";
+import {
+	DOCUMENT_STATUS_LABELS,
+	DOCUMENT_STATUS_TONES,
+	DOCUMENT_TYPE_LABELS,
+	ELIGIBILITY_LABELS,
+	enumLabel,
+	enumTone,
+	PRODUCT_INTEREST_LABELS,
+	QUALIFICATION_NEED_LABELS,
+	TEMPERATURE_LABELS,
+	TEMPERATURE_TONES,
+} from "@/lib/qualification-labels";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
@@ -105,18 +120,18 @@ function ReportedValue({ deal }: { deal: Deal }) {
 }
 
 const CONTACT_COLUMNS = [
-	{ header: "Name", width: "w-[28%]", className: "pl-5" },
-	{ header: "Role", width: "w-[20%]" },
-	{ header: "Title", width: "w-[22%]" },
-	{ header: "Email", width: "w-[22%]" },
-	{ srLabel: "Remove", width: "w-10" },
+	{ id: "name", header: "Nom", width: "w-[28%]", className: "pl-5" },
+	{ id: "role", header: "Rôle", width: "w-[20%]" },
+	{ id: "title", header: "Fonction", width: "w-[22%]" },
+	{ id: "email", header: "E-mail", width: "w-[22%]" },
+	{ id: "remove", srLabel: "Retirer", width: "w-10" },
 ];
 
-const dateFormat = new Intl.DateTimeFormat(undefined, {
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 	month: "short",
 	day: "numeric",
 	year: "numeric",
-});
+};
 
 export function DealSheet({ dealId }: { dealId: string }) {
 	const trpc = useTRPC();
@@ -135,7 +150,7 @@ export function DealSheet({ dealId }: { dealId: string }) {
 		? [
 				{
 					value: "overview",
-					label: "Overview",
+					label: "Aperçu",
 					content: <DealOverview deal={deal} />,
 				},
 				{
@@ -153,7 +168,7 @@ export function DealSheet({ dealId }: { dealId: string }) {
 				},
 				{
 					value: "activity",
-					label: "Activity",
+					label: "Activité",
 					content: <Timeline anchor={{ dealId: deal.id }} />,
 				},
 				{
@@ -204,6 +219,7 @@ export function DealSheet({ dealId }: { dealId: string }) {
 							record={{ kind: "deal", id: deal.id }}
 							name={deal.name}
 							consequence={`Its stage history, notes and agent conversations go too. ${deal.company.name} and the ${deal.contacts.length === 1 ? "person" : "people"} on it stay in the CRM.`}
+							archivedAt={deal.archivedAt}
 						/>
 					</>
 				) : null
@@ -211,7 +227,7 @@ export function DealSheet({ dealId }: { dealId: string }) {
 			stats={
 				deal ? (
 					<DetailSheetStats>
-						<DetailSheetStat label="Amount">
+						<DetailSheetStat label="Montant">
 							{deal.amountCents === null ? (
 								<EmptyCellValue />
 							) : (
@@ -220,17 +236,17 @@ export function DealSheet({ dealId }: { dealId: string }) {
 								</span>
 							)}
 						</DetailSheetStat>
-						<DetailSheetStat label="Expected close">
+						<DetailSheetStat label="Clôture prévue">
 							{deal.expectedCloseDate ? (
-								formatDay(deal.expectedCloseDate)
+								<LocalDay date={deal.expectedCloseDate} />
 							) : (
 								<EmptyCellValue />
 							)}
 						</DetailSheetStat>
-						<DetailSheetStat label="In stage">
-							{relativeTimeFromIso(deal.stageChangedAt)}
+						<DetailSheetStat label="À l'étape">
+							<LocalRelativeTime date={deal.stageChangedAt} />
 						</DetailSheetStat>
-						<DetailSheetStat label="Owner">
+						<DetailSheetStat label="Responsable">
 							<OwnerCell owner={deal.owner} />
 						</DetailSheetStat>
 					</DetailSheetStats>
@@ -248,7 +264,6 @@ function DealOverview({ deal }: { deal: Deal }) {
 	const cache = useCrmCache();
 
 	const users = useQuery(trpc.users.list.queryOptions());
-	const companies = useQuery(trpc.companies.options.queryOptions({ q: "" }));
 
 	const update = useMutation(
 		trpc.deals.update.mutationOptions({
@@ -271,20 +286,35 @@ function DealOverview({ deal }: { deal: Deal }) {
 
 	return (
 		<DetailSheetBody>
-			<DetailSheetSection title="Stage">
+			<DetailSheetSection title="Étape">
 				<StageStepper dealId={deal.id} stage={deal.stage} />
+
+				{deal.closedReason ? (
+					<DetailSheetProperties>
+						<DetailSheetProperty label="Clôturé">
+							{deal.closedAt ? (
+								<LocalDateTime date={deal.closedAt} options={DATE_OPTIONS} />
+							) : (
+								<EmptyCellValue />
+							)}
+						</DetailSheetProperty>
+						<DetailSheetProperty label="Motif" wide>
+							{deal.closedReason}
+						</DetailSheetProperty>
+					</DetailSheetProperties>
+				) : null}
 			</DetailSheetSection>
 
-			<DetailSheetSection title="Details" action={<FieldsCog kind="deal" />}>
+			<DetailSheetSection title="Détails" action={<FieldsCog kind="deal" />}>
 				<DetailSheetProperties>
 					<InlineField
-						label="Name"
+						label="Nom"
 						value={deal.name}
 						saving={isSaving("name")}
 						onSave={(name) => name && save({ name })}
 					/>
 					<InlineField
-						label="Amount"
+						label="Montant"
 						value={
 							deal.amountCents === null ? null : String(deal.amountCents / 100)
 						}
@@ -304,29 +334,26 @@ function DealOverview({ deal }: { deal: Deal }) {
 						}
 					/>
 					<InlineSelectField
-						label="Currency"
+						label="Devise"
 						value={currency}
 						options={currencyOptions(currency)}
 						onSave={(currency) => save({ currency })}
 					/>
 					<ReportedValue deal={deal} />
 					<InlineDateField
-						label="Close date"
+						label="Date de clôture"
 						value={deal.expectedCloseDate}
 						saving={isSaving("expectedCloseDate")}
 						onSave={(next) => save({ expectedCloseDate: next || null })}
 					/>
-					<InlineSelectField
-						label="Company"
+					<InlineCompanyField
 						value={deal.company.id}
-						options={(companies.data ?? []).map((company) => ({
-							value: company.id,
-							label: company.name,
-						}))}
+						company={deal.company}
+						saving={isSaving("companyId")}
 						onSave={(companyId) => save({ companyId })}
 					/>
 					<InlineSelectField
-						label="Owner"
+						label="Responsable"
 						value={deal.owner.id}
 						options={(users.data ?? []).map((user) => ({
 							value: user.id,
@@ -341,6 +368,9 @@ function DealOverview({ deal }: { deal: Deal }) {
 					/>
 				</DetailSheetProperties>
 			</DetailSheetSection>
+
+			<DealQualificationSection qualification={deal.qualification} />
+			<DealDocuments documents={deal.documents} />
 
 			<DetailSheetSection title="Description">
 				<InlineTextArea
@@ -357,33 +387,160 @@ function DealOverview({ deal }: { deal: Deal }) {
 	);
 }
 
+function DealQualificationSection({
+	qualification,
+}: {
+	qualification: Deal["qualification"];
+}) {
+	if (!qualification) return null;
+
+	return (
+		<DetailSheetSection title="Préqualification">
+			<DetailSheetProperties>
+				<DetailSheetProperty label="Statut">
+					<div className="flex flex-wrap items-center gap-2">
+						{qualification.temperature ? (
+							<StatusIndicator
+								tone={enumTone(TEMPERATURE_TONES, qualification.temperature)}
+								label={enumLabel(TEMPERATURE_LABELS, qualification.temperature)}
+							/>
+						) : (
+							<EmptyCellValue />
+						)}
+						{qualification.score !== null ? (
+							<span className="text-muted-foreground text-xs tabular-nums">
+								{qualification.score}/100
+							</span>
+						) : null}
+						{qualification.qualified !== null ? (
+							<StatusIndicator
+								tone={qualification.qualified ? "success" : "neutral"}
+								label={qualification.qualified ? "Qualifié" : "Non qualifié"}
+							/>
+						) : null}
+					</div>
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Besoin">
+					{qualification.need ? (
+						enumLabel(QUALIFICATION_NEED_LABELS, qualification.need)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Produit">
+					{qualification.productInterest ? (
+						enumLabel(PRODUCT_INTEREST_LABELS, qualification.productInterest)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Adresse" wide>
+					{qualification.address ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Ville">
+					{qualification.city ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Opérateur actuel">
+					{qualification.currentProvider ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Urgence">
+					{qualification.urgency ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Éligibilité">
+					{qualification.eligibility ? (
+						enumLabel(ELIGIBILITY_LABELS, qualification.eligibility)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Budget">
+					{qualification.budgetMad !== null ? (
+						formatMoney(qualification.budgetMad * 100, "MAD")
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Intention">
+					{qualification.intent ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				{qualification.notes ? (
+					<DetailSheetProperty label="Notes" wide>
+						{qualification.notes}
+					</DetailSheetProperty>
+				) : null}
+			</DetailSheetProperties>
+		</DetailSheetSection>
+	);
+}
+
+function DealDocuments({ documents }: { documents: Deal["documents"] }) {
+	if (documents.length === 0) return null;
+
+	const validated = documents.filter((d) => d.status === "VALIDATED").length;
+
+	return (
+		<DetailSheetSection
+			title="Dossier"
+			action={
+				<span className="text-muted-foreground text-xs tabular-nums">
+					{validated}/{documents.length} validées
+				</span>
+			}
+		>
+			<ul className="space-y-2">
+				{documents.map((document) => (
+					<li
+						key={document.id}
+						className="flex items-center justify-between gap-3 text-sm"
+					>
+						<span>{enumLabel(DOCUMENT_TYPE_LABELS, document.type)}</span>
+						<span className="flex items-center gap-2">
+							<StatusIndicator
+								tone={enumTone(DOCUMENT_STATUS_TONES, document.status)}
+								label={enumLabel(DOCUMENT_STATUS_LABELS, document.status)}
+								size="sm"
+							/>
+							<span className="text-muted-foreground text-xs">
+								<LocalDateTime
+									date={document.createdAt}
+									options={DATE_OPTIONS}
+								/>
+							</span>
+						</span>
+					</li>
+				))}
+			</ul>
+		</DetailSheetSection>
+	);
+}
+
 function WhereItStands({ deal }: { deal: Deal }) {
 	const openRecord = useOpenRecord();
 
 	return (
-		<DetailSheetSection title="Where it stands">
+		<DetailSheetSection title="Où cela en est">
 			<DetailSheetProperties>
-				<DetailSheetProperty label="Opened">
-					{dateFormat.format(new Date(deal.createdAt))}
+				<DetailSheetProperty label="Ouvert">
+					<LocalDateTime date={deal.createdAt} options={DATE_OPTIONS} />
 				</DetailSheetProperty>
 
-				<DetailSheetProperty label="In stage since">
-					{dateFormat.format(new Date(deal.stageChangedAt))}
+				<DetailSheetProperty label="À cette étape depuis">
+					<LocalDateTime date={deal.stageChangedAt} options={DATE_OPTIONS} />
 				</DetailSheetProperty>
 
 				{deal.closedAt ? (
-					<DetailSheetProperty label="Closed">
-						{dateFormat.format(new Date(deal.closedAt))}
+					<DetailSheetProperty label="Clôturé">
+						<LocalDateTime date={deal.closedAt} options={DATE_OPTIONS} />
 					</DetailSheetProperty>
 				) : null}
 
 				{deal.closedReason ? (
-					<DetailSheetProperty label="Reason" wide>
+					<DetailSheetProperty label="Motif" wide>
 						{deal.closedReason}
 					</DetailSheetProperty>
 				) : null}
 
-				<DetailSheetProperty label="On it" wide>
+				<DetailSheetProperty label="En charge" wide>
 					{deal.contacts.length === 0 ? (
 						<span className="text-muted-foreground">
 							Nobody from {deal.company.name} is attached yet.
@@ -460,12 +617,12 @@ function DealContacts({
 				{adding ? null : (
 					<DetailSheetEmpty
 						icon={UserMultiple}
-						title="No contacts on this deal"
+						title="Aucun contact sur cette opportunité"
 						description={`Nobody from ${deal.company.name} is attached yet. Bring the people you are selling to onto the deal and it says who to chase.`}
 						action={
 							<Button variant="outline" size="sm" onClick={onAdd}>
 								<Icon icon={Add} data-icon="inline-start" />
-								Add contact
+								Ajouter un contact
 							</Button>
 						}
 					/>
@@ -540,14 +697,14 @@ function DealContacts({
 										</span>
 									</Button>
 								</TooltipTrigger>
-								<TooltipContent>Take off this deal</TooltipContent>
+								<TooltipContent>Retirer de cette opportunité</TooltipContent>
 							</Tooltip>
 						</TableCell>
 					</SimpleTableRow>
 				))}
 
 				<AddRow
-					label="Add contact"
+					label="Ajouter un contact"
 					columns={CONTACT_COLUMNS.length}
 					onClick={onAdd}
 				/>

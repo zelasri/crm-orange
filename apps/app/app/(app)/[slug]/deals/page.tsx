@@ -18,7 +18,7 @@ import { dealsSearchParams } from "./deals-search-params";
 import { DealsTable } from "./deals-table";
 
 export const metadata: Metadata = {
-	title: "Deals",
+	title: "Opportunités",
 };
 
 export default function DealsPage({
@@ -28,9 +28,9 @@ export default function DealsPage({
 		<PageShell className="min-h-0">
 			<PageShellHeader>
 				<PageShellHeading>
-					<PageShellTitle>Deals</PageShellTitle>
+					<PageShellTitle>Opportunités</PageShellTitle>
 					<PageShellDescription>
-						The pipeline, and everything that has already closed.
+						Le pipeline, et tout ce qui est déjà clôturé.
 					</PageShellDescription>
 				</PageShellHeading>
 				<PageShellActions>
@@ -50,9 +50,10 @@ export default function DealsPage({
 async function Deals({
 	searchParams,
 }: Pick<PageProps<"/[slug]/deals">, "searchParams">) {
-	await requireSession();
-
-	const values = await dealsSearchParams.load(searchParams);
+	const [, values] = await Promise.all([
+		requireSession(),
+		dealsSearchParams.load(searchParams),
+	]);
 
 	const trpc = getServerTrpc();
 	const queryClient = getServerQueryClient();

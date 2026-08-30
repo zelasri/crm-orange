@@ -21,32 +21,26 @@ import { PersonAvatar } from "@crm/ui/components/person-avatar";
 import { SimpleTable, SimpleTableRow } from "@crm/ui/components/simple-table";
 import { StatusIndicator } from "@crm/ui/components/status-indicator";
 import { TableCell } from "@crm/ui/components/table";
+import { formatMoney } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AgentPanel } from "@/components/crm/agent-panel";
+import { InlineCompanyField } from "@/components/crm/company-picker";
 import { contactName } from "@/components/crm/contact-name";
 import { ContactEnrichmentAction } from "@/components/crm/enrichment-actions";
-import {
-	ENRICHMENT_POLL_MS,
-	EnrichmentIndicator,
-	isEnriching,
-} from "@/components/crm/enrichment-status";
-import {
-	FactSuggestion,
-	factsByField,
-	provenanceFor,
-} from "@/components/crm/facts";
+import { EnrichmentIndicator } from "@/components/crm/enrichment-status";
+import { FactProvenance, FactSuggestion } from "@/components/crm/facts";
 import { FieldsCog, RecordFields } from "@/components/crm/fields/record-fields";
 import {
 	InlineField,
 	InlineSelectField,
-	savingField,
 	savingValue,
 } from "@/components/crm/inline-field";
 import { OwnerCell } from "@/components/crm/owner-cell";
-import { ContactSocials, hasContactLinks } from "@/components/crm/social-links";
+import { ContactSocials } from "@/components/crm/social-links";
 import { DealStageMenu } from "@/components/crm/stage-change";
 import { Timeline } from "@/components/crm/timeline/timeline";
+import { WebsiteActivity } from "@/components/crm/website-activity";
 import {
 	DetailSheetBody,
 	DetailSheetEmpty,
@@ -58,6 +52,24 @@ import {
 	DetailSheetStats,
 	type DetailSheetTab,
 } from "@/components/detail-sheet";
+import { LocalDateTime, LocalRelativeDate } from "@/components/local-date-time";
+import { factsByField } from "@/lib/contact-facts";
+import { ENRICHMENT_POLL_MS, isEnriching } from "@/lib/enrichment-status";
+import { savingField } from "@/lib/pending-field";
+import {
+	CONSENT_PURPOSE_LABELS,
+	DOCUMENT_STATUS_LABELS,
+	DOCUMENT_STATUS_TONES,
+	DOCUMENT_TYPE_LABELS,
+	ELIGIBILITY_LABELS,
+	enumLabel,
+	enumTone,
+	PRODUCT_INTEREST_LABELS,
+	QUALIFICATION_NEED_LABELS,
+	TEMPERATURE_LABELS,
+	TEMPERATURE_TONES,
+} from "@/lib/qualification-labels";
+import { hasContactLinks } from "@/lib/social-links";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
@@ -69,18 +81,23 @@ type Contact = RouterOutputs["contacts"]["byId"];
 
 const NONE = "none";
 
-const dateFormat = new Intl.DateTimeFormat(undefined, {
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 	month: "short",
 	day: "numeric",
 	year: "numeric",
-});
+};
 
 const DEAL_COLUMNS = [
-	{ header: "Deal", width: "w-[32%]", className: "pl-5" },
-	{ header: "Role", width: "w-[16%]" },
-	{ header: "Stage", width: "w-[22%]" },
-	{ header: "Amount", width: "w-[16%]", align: "right" as const },
-	{ header: "Owner", width: "w-[14%]" },
+	{ id: "deal", header: "Opportunité", width: "w-[32%]", className: "pl-5" },
+	{ id: "role", header: "Rôle", width: "w-[16%]" },
+	{ id: "stage", header: "Étape", width: "w-[22%]" },
+	{
+		id: "amount",
+		header: "Montant",
+		width: "w-[16%]",
+		align: "right" as const,
+	},
+	{ id: "owner", header: "Responsable", width: "w-[14%]" },
 ];
 
 export function ContactSheet({ contactId }: { contactId: string }) {
@@ -113,18 +130,18 @@ export function ContactSheet({ contactId }: { contactId: string }) {
 		? [
 				{
 					value: "overview",
-					label: "Overview",
+					label: "Aperçu",
 					content: <ContactOverview contact={contact} />,
 				},
 				{
 					value: "deals",
-					label: "Deals",
+					label: "Opportunités",
 					count: contact.deals.length,
 					content: <ContactDeals contact={contact} />,
 				},
 				{
 					value: "activity",
-					label: "Activity",
+					label: "Activité",
 					content: <Timeline anchor={{ contactId: contact.id }} />,
 				},
 				{
@@ -181,7 +198,7 @@ export function ContactSheet({ contactId }: { contactId: string }) {
 							<Button asChild variant="outline" size="sm">
 								<a href={`mailto:${contact.email}`}>
 									<Icon icon={Email} data-icon="inline-start" />
-									<span className="hidden sm:inline">Email</span>
+									<span className="hidden sm:inline">E-mail</span>
 								</a>
 							</Button>
 						) : null}
@@ -198,13 +215,16 @@ export function ContactSheet({ contactId }: { contactId: string }) {
 								}
 							>
 								<Icon icon={Star} data-icon="inline-start" />
-								<span className="hidden sm:inline">Make primary</span>
+								<span className="hidden sm:inline">
+									Définir comme principal
+								</span>
 							</Button>
 						) : null}
 						<RecordActions
 							record={{ kind: "contact", id: contact.id }}
 							name={contactName(contact)}
 							consequence={`Their notes, agent conversations and everything the agent found go too; emails and meetings stay filed against the company.${contact.email ? ` The sync will not bring ${contact.email} back — only adding them yourself will.` : ""}`}
+							archivedAt={contact.archivedAt}
 						/>
 					</>
 				) : null
@@ -212,14 +232,14 @@ export function ContactSheet({ contactId }: { contactId: string }) {
 			stats={
 				contact ? (
 					<DetailSheetStats>
-						<DetailSheetStat label="Company">
+						<DetailSheetStat label="Entreprise">
 							{contact.company ? (
 								<CompanyStat company={contact.company} />
 							) : (
 								<EmptyCellValue />
 							)}
 						</DetailSheetStat>
-						<DetailSheetStat label="Email">
+						<DetailSheetStat label="E-mail">
 							{contact.email ? (
 								<a
 									href={`mailto:${contact.email}`}
@@ -231,7 +251,7 @@ export function ContactSheet({ contactId }: { contactId: string }) {
 								<EmptyCellValue />
 							)}
 						</DetailSheetStat>
-						<DetailSheetStat label="Phone">
+						<DetailSheetStat label="Téléphone">
 							{contact.phone ? (
 								<a
 									href={`tel:${contact.phone}`}
@@ -243,7 +263,7 @@ export function ContactSheet({ contactId }: { contactId: string }) {
 								<EmptyCellValue />
 							)}
 						</DetailSheetStat>
-						<DetailSheetStat label="Owner">
+						<DetailSheetStat label="Responsable">
 							<OwnerCell owner={contact.owner} />
 						</DetailSheetStat>
 					</DetailSheetStats>
@@ -286,7 +306,6 @@ function ContactOverview({ contact }: { contact: Contact }) {
 	const cache = useCrmCache();
 
 	const users = useQuery(trpc.users.list.queryOptions());
-	const companies = useQuery(trpc.companies.options.queryOptions({ q: "" }));
 
 	const { applied, proposed } = factsByField(contact.facts);
 
@@ -294,7 +313,7 @@ function ContactOverview({ contact }: { contact: Contact }) {
 		const fact = applied.get(field);
 		const suggestion = proposed.get(field);
 		return {
-			provenance: fact ? provenanceFor(fact) : undefined,
+			provenance: fact ? <FactProvenance fact={fact} /> : undefined,
 			suggestion: suggestion ? (
 				<FactSuggestion fact={suggestion} contactId={contact.id} />
 			) : undefined,
@@ -320,22 +339,22 @@ function ContactOverview({ contact }: { contact: Contact }) {
 
 	return (
 		<DetailSheetBody>
-			<DetailSheetSection title="Details" action={<FieldsCog kind="contact" />}>
+			<DetailSheetSection title="Détails" action={<FieldsCog kind="contact" />}>
 				<DetailSheetProperties>
 					<InlineField
-						label="First name"
+						label="Prénom"
 						value={contact.firstName}
 						saving={isSaving("firstName")}
 						onSave={(firstName) => firstName && save({ firstName })}
 					/>
 					<InlineField
-						label="Last name"
+						label="Nom"
 						value={contact.lastName}
 						saving={isSaving("lastName")}
 						onSave={(lastName) => save({ lastName })}
 					/>
 					<InlineField
-						label="Title"
+						label="Fonction"
 						value={contact.title}
 						placeholder="Head of Security"
 						saving={isSaving("title")}
@@ -343,14 +362,14 @@ function ContactOverview({ contact }: { contact: Contact }) {
 						{...agentProps("title")}
 					/>
 					<InlineField
-						label="Email"
+						label="E-mail"
 						value={contact.email}
 						type="email"
 						saving={isSaving("email")}
 						onSave={(email) => save({ email })}
 					/>
 					<InlineField
-						label="Phone"
+						label="Téléphone"
 						value={contact.phone}
 						type="tel"
 						saving={isSaving("phone")}
@@ -380,25 +399,20 @@ function ContactOverview({ contact }: { contact: Contact }) {
 						onSave={(githubUrl) => save({ githubUrl })}
 						{...agentProps("githubUrl")}
 					/>
-					<InlineSelectField
-						label="Company"
+					<InlineCompanyField
 						value={contact.company?.id ?? NONE}
-						options={[
-							{ value: NONE, label: "No company" },
-							...(companies.data ?? []).map((company) => ({
-								value: company.id,
-								label: company.name,
-							})),
-						]}
+						company={contact.company}
+						saving={isSaving("companyId")}
+						none={{ value: NONE, label: "Aucune entreprise" }}
 						onSave={(companyId) =>
 							save({ companyId: companyId === NONE ? null : companyId })
 						}
 					/>
 					<InlineSelectField
-						label="Owner"
+						label="Responsable"
 						value={contact.owner?.id ?? NONE}
 						options={[
-							{ value: NONE, label: "Unassigned" },
+							{ value: NONE, label: "Non attribué" },
 							...(users.data ?? []).map((user) => ({
 								value: user.id,
 								label: user.name,
@@ -416,6 +430,12 @@ function ContactOverview({ contact }: { contact: Contact }) {
 				</DetailSheetProperties>
 			</DetailSheetSection>
 
+			<ContactQualifications qualifications={contact.qualifications} />
+			<ContactDocuments
+				documents={contact.documents}
+				consents={contact.consents}
+			/>
+
 			{contact.brief ? <Background brief={contact.brief} /> : null}
 
 			<WeKnowThem
@@ -424,11 +444,225 @@ function ContactOverview({ contact }: { contact: Contact }) {
 			/>
 
 			{hasContactLinks(contact) ? (
-				<DetailSheetSection title="Links">
+				<DetailSheetSection title="Liens">
 					<ContactSocials contact={contact} />
 				</DetailSheetSection>
 			) : null}
+
+			<WebsiteActivity contactId={contact.id} />
 		</DetailSheetBody>
+	);
+}
+
+function ContactQualifications({
+	qualifications,
+}: {
+	qualifications: Contact["qualifications"];
+}) {
+	const [latest, ...history] = qualifications;
+
+	if (!latest) return null;
+
+	return (
+		<DetailSheetSection title="Préqualification">
+			<DetailSheetProperties>
+				<DetailSheetProperty label="Statut">
+					<div className="flex flex-wrap items-center gap-2">
+						{latest.temperature ? (
+							<StatusIndicator
+								tone={enumTone(TEMPERATURE_TONES, latest.temperature)}
+								label={enumLabel(TEMPERATURE_LABELS, latest.temperature)}
+							/>
+						) : (
+							<EmptyCellValue />
+						)}
+						{latest.score !== null ? (
+							<span className="text-muted-foreground text-xs tabular-nums">
+								{latest.score}/100
+							</span>
+						) : null}
+						{latest.qualified !== null ? (
+							<StatusIndicator
+								tone={latest.qualified ? "success" : "neutral"}
+								label={latest.qualified ? "Qualifié" : "Non qualifié"}
+							/>
+						) : null}
+					</div>
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Besoin">
+					{latest.need ? (
+						enumLabel(QUALIFICATION_NEED_LABELS, latest.need)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Produit">
+					{latest.productInterest ? (
+						enumLabel(PRODUCT_INTEREST_LABELS, latest.productInterest)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Adresse" wide>
+					{latest.address ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Ville">
+					{latest.city ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Opérateur actuel">
+					{latest.currentProvider ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Urgence">
+					{latest.urgency ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Éligibilité">
+					{latest.eligibility ? (
+						enumLabel(ELIGIBILITY_LABELS, latest.eligibility)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Budget">
+					{latest.budgetMad !== null ? (
+						formatMoney(latest.budgetMad * 100, "MAD")
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Intention">
+					{latest.intent ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Reçu le">
+					<LocalDateTime
+						date={latest.completedAt ?? latest.createdAt}
+						options={DATE_OPTIONS}
+					/>
+				</DetailSheetProperty>
+				{latest.notes ? (
+					<DetailSheetProperty label="Notes" wide>
+						{latest.notes}
+					</DetailSheetProperty>
+				) : null}
+			</DetailSheetProperties>
+
+			{history.length > 0 ? (
+				<DetailSheetProperties>
+					<DetailSheetProperty label="Historique" wide>
+						<PreviousQualifications qualifications={history} />
+					</DetailSheetProperty>
+				</DetailSheetProperties>
+			) : null}
+		</DetailSheetSection>
+	);
+}
+
+function PreviousQualifications({
+	qualifications,
+}: {
+	qualifications: Contact["qualifications"];
+}) {
+	return (
+		<Accordion type="single" collapsible>
+			<AccordionItem value="previous-qualifications">
+				<AccordionTrigger variant="subtle">
+					{qualifications.length === 1
+						? "1 préqualification précédente"
+						: `${qualifications.length} préqualifications précédentes`}
+				</AccordionTrigger>
+				<AccordionContent>
+					<ul className="space-y-2">
+						{qualifications.map((qualification) => (
+							<li key={qualification.id} className="text-xs">
+								<LocalDateTime
+									date={qualification.completedAt ?? qualification.createdAt}
+									options={DATE_OPTIONS}
+								/>
+								{" · "}
+								{qualification.need
+									? enumLabel(QUALIFICATION_NEED_LABELS, qualification.need)
+									: "Besoin inconnu"}
+								{qualification.temperature
+									? ` · ${enumLabel(TEMPERATURE_LABELS, qualification.temperature)}`
+									: ""}
+							</li>
+						))}
+					</ul>
+				</AccordionContent>
+			</AccordionItem>
+		</Accordion>
+	);
+}
+
+function ContactDocuments({
+	documents,
+	consents,
+}: {
+	documents: Contact["documents"];
+	consents: Contact["consents"];
+}) {
+	if (documents.length === 0 && consents.length === 0) return null;
+
+	return (
+		<DetailSheetSection title="Consentement et pièces">
+			{consents.length > 0 ? (
+				<DetailSheetProperties>
+					{consents.map((consent) => {
+						const granted =
+							consent.grantedAt !== null && consent.revokedAt === null;
+
+						return (
+							<DetailSheetProperty
+								key={consent.id}
+								label={enumLabel(CONSENT_PURPOSE_LABELS, consent.purpose)}
+							>
+								<div className="flex items-center gap-2">
+									<StatusIndicator
+										tone={granted ? "success" : "neutral"}
+										label={granted ? "Accordé" : "Refusé"}
+									/>
+									{consent.grantedAt || consent.revokedAt ? (
+										<span className="text-muted-foreground text-xs">
+											<LocalDateTime
+												date={
+													(consent.grantedAt ?? consent.revokedAt) as string
+												}
+												options={DATE_OPTIONS}
+											/>
+										</span>
+									) : null}
+								</div>
+							</DetailSheetProperty>
+						);
+					})}
+				</DetailSheetProperties>
+			) : null}
+
+			{documents.length > 0 ? (
+				<ul className="mt-3 space-y-2">
+					{documents.map((document) => (
+						<li
+							key={document.id}
+							className="flex items-center justify-between gap-3 text-sm"
+						>
+							<span>{enumLabel(DOCUMENT_TYPE_LABELS, document.type)}</span>
+							<span className="flex items-center gap-2">
+								<StatusIndicator
+									tone={enumTone(DOCUMENT_STATUS_TONES, document.status)}
+									label={enumLabel(DOCUMENT_STATUS_LABELS, document.status)}
+									size="sm"
+								/>
+								<span className="text-muted-foreground text-xs">
+									<LocalDateTime
+										date={document.createdAt}
+										options={DATE_OPTIONS}
+									/>
+								</span>
+							</span>
+						</li>
+					))}
+				</ul>
+			) : null}
+		</DetailSheetSection>
 	);
 }
 
@@ -437,16 +671,16 @@ function Background({ brief }: { brief: NonNullable<Contact["brief"]> }) {
 	const previous = sections.previousRoles ?? [];
 
 	const lines = [
-		{ label: "Current role", value: sections.currentRole },
-		{ label: "Tenure", value: sections.tenure },
-		{ label: "Seniority", value: sections.seniority },
-		{ label: "Function", value: sections.function },
-		{ label: "Based", value: sections.location },
+		{ label: "Poste actuel", value: sections.currentRole },
+		{ label: "Ancienneté", value: sections.tenure },
+		{ label: "Niveau", value: sections.seniority },
+		{ label: "Département", value: sections.function },
+		{ label: "Basé à", value: sections.location },
 	].filter((line) => Boolean(line.value));
 
 	return (
 		<DetailSheetSection
-			title="Background"
+			title="Arrière-plan"
 			action={
 				<span className="text-muted-foreground text-xs">
 					{brief.sourceUrl ? (
@@ -460,7 +694,7 @@ function Background({ brief }: { brief: NonNullable<Contact["brief"]> }) {
 						</a>
 					) : null}
 					{brief.sourceUrl ? " · " : null}
-					{dateFormat.format(new Date(brief.refreshedAt))}
+					<LocalDateTime date={brief.refreshedAt} options={DATE_OPTIONS} />
 				</span>
 			}
 		>
@@ -474,7 +708,7 @@ function Background({ brief }: { brief: NonNullable<Contact["brief"]> }) {
 				))}
 
 				{previous.length > 0 ? (
-					<DetailSheetProperty label="Previously" wide>
+					<DetailSheetProperty label="Auparavant" wide>
 						<PreviousRoles roles={previous} />
 					</DetailSheetProperty>
 				) : null}
@@ -502,17 +736,6 @@ function PreviousRoles({ roles }: { roles: string[] }) {
 	);
 }
 
-const relativeFormat = new Intl.RelativeTimeFormat(undefined, {
-	numeric: "auto",
-});
-
-function daysAgo(iso: string): string {
-	const days = Math.round(
-		(Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24),
-	);
-	return relativeFormat.format(-days, "day");
-}
-
 function WeKnowThem({
 	relationship,
 	contactName: name,
@@ -528,38 +751,45 @@ function WeKnowThem({
 	const first = name.split(" ")[0] ?? name;
 
 	return (
-		<DetailSheetSection title="We know them">
+		<DetailSheetSection title="Nous les connaissons">
 			<DetailSheetProperties>
 				{emails > 0 ? (
-					<DetailSheetProperty label="Emails">
+					<DetailSheetProperty label="E-mails">
 						<span className="tabular-nums">{emails}</span>
 						<span className="text-muted-foreground">
 							{" · "}
-							{lastReplyAt
-								? `last reply ${daysAgo(lastReplyAt)}`
-								: `${first} has never replied`}
+							{lastReplyAt ? (
+								<>
+									last reply <LocalRelativeDate date={lastReplyAt} />
+								</>
+							) : (
+								`${first} has never replied`
+							)}
 						</span>
 					</DetailSheetProperty>
 				) : null}
 
 				{meetings > 0 ? (
-					<DetailSheetProperty label="Meetings">
+					<DetailSheetProperty label="Rendez-vous">
 						<span className="tabular-nums">{meetings}</span>
 					</DetailSheetProperty>
 				) : null}
 
 				{nextMeeting ? (
-					<DetailSheetProperty label="Next meeting" wide>
+					<DetailSheetProperty label="Prochain rendez-vous" wide>
 						{nextMeeting.title ?? "Meeting"}
 						<span className="text-muted-foreground">
 							{" · "}
-							{dateFormat.format(new Date(nextMeeting.startsAt))}
+							<LocalDateTime
+								date={nextMeeting.startsAt}
+								options={DATE_OPTIONS}
+							/>
 						</span>
 					</DetailSheetProperty>
 				) : null}
 
 				{colleagues.length > 0 ? (
-					<DetailSheetProperty label="Also here" wide>
+					<DetailSheetProperty label="Également ici" wide>
 						<Colleagues colleagues={colleagues} />
 					</DetailSheetProperty>
 				) : null}
@@ -601,7 +831,7 @@ function ContactDeals({ contact }: { contact: Contact }) {
 		return (
 			<DetailSheetEmpty
 				icon={Partnership}
-				title="Not on any deals"
+				title="Sur aucune opportunité"
 				description={`${contactName(contact)} is not attached to anything being sold yet. Deals are opened on the company, then people are added to them.`}
 			/>
 		);

@@ -19,7 +19,7 @@
 
 ## Intelligence never lives in the API
 
-The API serves HTTP, auth, tRPC and the Google sync. It does **not** research, enrich,
+The API serves HTTP, auth, tRPC and the mailbox sync. It does **not** research, enrich,
 score, summarise, match identities or decide anything about a person or company — not
 as a fallback, not behind a flag. That is the eve agent in `apps/agent`, which owns
 the vendor clients, the confidence model and the writes.
@@ -71,7 +71,7 @@ Onboarding, then `/onboarding/research` for the Context key. Asked server-side e
 request.
 
 - **`getSessionCookie()` decides signed-in**; pages still resolve the real session via
-  `requireGoogleAccess()`.
+  `requireMailboxAccess()`.
 - **Nothing is cached in a cookie** — both facts revert on a database reset while a
   year-long marker insists the gate passed. Cache in the API if cost ever matters.
 - **Both reads run concurrently**, but order decides which is *asked* — the research
@@ -112,12 +112,15 @@ self-hoster's admin cannot redeploy.
   takes `AuthMiddleware` at the *method*, which is what leaves it open. A client
   secret is never read back out.
 - **It is the API's answer, not the app's** — the API serves `/api/auth/*`.
-- **An install with neither Google nor a provider says so**, naming the two variables;
-  a read that *fails* falls back to offering Google.
-- **A provider hides the Google button, it does not disable it** —
-  `/sign-in?method=google` still works, so a mistyped issuer cannot lock an admin out.
-- **Signing in with an IdP does not cost you Gmail.** `needsGoogleGrant` (`@crm/auth`)
-  walls only an account whose sole sign-in row is Google.
+- **An install with no Google, no Microsoft and no provider says so**, naming the
+  variables; a read that *fails* falls back to offering Google.
+- **A provider hides the social buttons, it does not disable them** —
+  `/sign-in?method=google` and `?method=microsoft` still work, so a mistyped issuer
+  cannot lock an admin out.
+- **Signing in with an IdP does not cost you Gmail.** `needsMailboxGrant` (`@crm/auth`)
+  walls only an account whose sign-in rows are *all* mailbox providers — Google,
+  Microsoft, or both — and none of them granted. `mailboxGrantsNeeded` returns which,
+  so `/grant-access` offers the button they can actually use.
 - `ALLOWED_SIGN_IN` still decides who gets an account, in
   `databaseHooks.user.create.before`, for SSO sign-ups too.
 - `organizationProvisioning: { disabled: true }` — `ensureWorkspaceMembership` already
@@ -138,9 +141,63 @@ self-hoster's admin cannot redeploy.
   Only `check-types` and `dev` run it. If the app cannot see a new procedure, it has
   not run.
 
+## The OpenAPI document is built at runtime, not committed
+
+`GET /openapi.json` serves one document: Nest's own controllers plus a REST bridge
+under `/rest` generated from every tRPC procedure. Swagger UI renders it at `/`.
+`createApp` builds both halves and merges them, so nothing is generated at build
+time and no file is checked in — the document is whatever the routers are.
+
+`SwaggerModule.setup` runs **before** `app.init()`, because it registers its Express
+routes synchronously and Nest's own routing would otherwise shadow them. The factory
+form defers building the document to the first request, which is what lets it read
+the tRPC router that only exists after init.
+
+Two rules follow for the serverless build:
+
+- `@nestjs/swagger` stays in `EXTERNALS` in `apps/api/scripts/build-func.mjs`, because
+  `swagger-ui-dist` resolves its assets from disk at runtime and cannot be bundled.
+- Anything external must be **vendored**, and vendoring follows non-optional
+  `peerDependencies`, not only `dependencies`. Nest packages declare their runtime
+  needs as peers, so following `dependencies` alone ships a function that throws
+  `MODULE_NOT_FOUND` on the first request. Adding a name to `EXTERNALS` without
+  checking it lands in `.vercel/output` breaks production, and the build stays green.
+
+## Two mail providers, one pipeline
+
+`apps/api/src/mailbox` is everything neither Google nor Microsoft owns:
+`MailboxApiClient` (bearer GET, and the one place a status code becomes an outcome),
+`SyncStateService` (the `MailboxSync` row), `MailboxTokenService`,
+`MailboxMatchService`, `participants.ts`, `message-text.ts`, and
+`ThreadWriterService`.
+
+- **`ThreadWriterService.store` is the only writer of `EmailThread`, `EmailMessage`
+  and the `EMAIL` activity.** Gmail and Outlook each parse their own wire format down
+  to one `IncomingMessage` and hand it over; matching, threading, counting and
+  stamping happen once. A second copy of that is how a rule like *reply before you
+  create a company* comes to be true in one inbox and not the other.
+- **A thread is keyed by RFC message id, not by the provider's thread id.** Root comes
+  from `References` → `In-Reply-To` → own `Message-ID`, so a rep on Gmail and a rep on
+  Outlook land on the same `EmailThread` for the same conversation. Graph only returns
+  `internetMessageHeaders` when `$select`ed and not for every message, so Outlook falls
+  back to `outlook-conversation:<conversationId>` — threading that still holds inside
+  Outlook, just not across to Gmail.
+- **`MailboxSync.source` is the discriminator** — `calendar`, `gmail`, `outlook`. Each
+  provider's module only ever sees its own, and `sync/mailbox-sync.service.ts` is the
+  one place that dispatches. One cron, one budget:
+  `POST /internal/sync/mailboxes` (`/google` is kept as an alias so an existing
+  deployment's cron keeps working).
+- **Gmail is forward-only from a `historyId`, Outlook from a timestamp.** Graph has no
+  mailbox-wide delta, so the Outlook cursor is the last `receivedDateTime` seen,
+  re-read with a one-second overlap; `rfcMessageId` is unique, so the overlap costs a
+  duplicate fetch and never a duplicate row.
+- **Microsoft has no token-revocation endpoint.** `revoke` clears the columns and the
+  UI says the consent itself is removed in the user's Microsoft account. Google's still
+  posts to `oauth2.googleapis.com/revoke` and refuses to clear if that fails.
+
 ## Not every address on a thread is a person
 
-`externalParticipants` (`google/participants.ts`) is the one gate, discarding **us**
+`externalParticipants` (`mailbox/participants.ts`) is the one gate, discarding **us**
 (allow-list domains, `User` table), **rep decisions** (`SuppressedContact`,
 `SuppressedDomain`), and **addresses no human reads**.
 
@@ -172,12 +229,38 @@ picker reads.
 - **`role` is blanked to null, never stored as `""`** — `blankToNull`, as everywhere
   else.
 
-## Deleting a record
+## Deleting a record is archive first, purge later
 
-`contacts.delete`, `companies.delete`, `deals.delete`. No soft delete, no archive.
+`contacts.archive`, `companies.archive`, `deals.archive` set `archivedAt`. Nothing
+else changes — no suppression, no cascade cleanup, no stamp recompute — because the
+row is still there, just filtered out of every list.
 
-- **A deleted contact is suppressed by address**, or the sync recreates them from the
-  next thread. `ContactsService.delete` writes `SuppressedContact`, and
+- **`archivedFilter(input.archived)` is in every `buildWhere` and every `facetCounts`
+  where.** A list call defaults to `archived: false`; the Archived view is the same
+  procedure with `archived: true`. There is no third "everything" mode — mixing
+  active and archived rows in one table is exactly what this feature removes.
+- **`archive`/`restore` are a bare `update({ archivedAt })`, nothing more.** They do
+  not touch `AgentTask`, `SuppressedContact`, or `lastActivityAt` — the record is
+  unchanged, only hidden.
+- **`purge` is the old `delete`.** Same transaction, same suppression, same
+  `AgentTask`/`AgentEvent` cleanup, same `ActivityStampService.recomputeAfterDelete`.
+  Read the rest of this section as `purge`'s contract, not `archive`'s.
+- **A rep can `purge` straight from the Archived view — retention is a ceiling, not a
+  wait.** `bulkPurge`/the per-record "Delete forever" action call it directly, no
+  different from the cron.
+
+**Pruning**: `ArchiveRetentionController` (`internal/archive/prune`, `CRON_SECRET`-gated,
+`apps/api/vercel.json`) reads `AppSetting.archiveRetentionDays`
+(`readArchiveRetentionDays`, `@crm/db/settings`, default 180) and calls each service's
+`purgeExpired(before)` — `findMany({ archivedAt: { lte: before } })` capped at
+`ARCHIVE.prune.maxBatch` (`archive/archive-config.ts`), then `purge` per row through
+the ordinary `runBulk`. Settings → General has the day count
+(`settings.archiveRetention` / `setArchiveRetention`).
+
+Below is `purge`'s contract — everything that used to be `delete`'s:
+
+- **A purged contact is suppressed by address**, or the sync recreates them from the
+  next thread. `ContactsService.purge` writes `SuppressedContact`, and
   `externalParticipants` drops it like a `SuppressedDomain` — one filter covering
   contact creation, company auto-creation and attribution.
 - **Keyed lower case.** `normalizeEmail` (`crm/values.ts`) is the one canonicaliser,
@@ -188,11 +271,11 @@ picker reads.
   404 is that statement's own `P2025` through `translate`.
 - **Adding them back lifts the suppression** via `allowAgain` **inside the write's
   transaction**. Never automatic.
-- **Deleting a company does not suppress its domain** — its people survive with no
+- **Purging a company does not suppress its domain** — its people survive with no
   company, and domain suppression stays the explicit Settings → Connections control.
 - **Clear `AgentTask` and `AgentEvent` yourself** — they carry `contactId`/`companyId`
   with no foreign key, so nothing cascades.
-- **Recompute `lastActivityAt` on exactly the records the delete reached.**
+- **Recompute `lastActivityAt` on exactly the records the purge reached.**
   `ActivityStampService.targetsOf(where)` collects them *inside* the transaction (the
   evidence is what gets deleted); `recomputeMany` restamps. A company's `where` must
   follow its deals: `{ OR: [{ companyId }, { deal: { companyId } }] }`.

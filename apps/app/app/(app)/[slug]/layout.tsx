@@ -1,11 +1,12 @@
 import { notFound, unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app-header";
 import { AppIconRail, AppIconRailFallback } from "@/components/app-icon-rail";
 import { QuickSwitcher } from "@/components/crm/quick-switcher";
 import { RecordSheetHost } from "@/components/crm/record-sheet/record-sheet-host";
 import { MobileNavProvider } from "@/components/mobile-nav";
-import { requireGoogleAccess } from "@/lib/session";
+import { requireMailboxAccess } from "@/lib/session";
 import { HydrateClient } from "@/lib/trpc/hydrate";
 import { getServerQueryClient, getServerTrpc } from "@/lib/trpc/server";
 
@@ -39,20 +40,26 @@ export default function AppLayout({
 	);
 }
 
+async function loadWorkspace() {
+	try {
+		return await getServerQueryClient().fetchQuery(
+			getServerTrpc().workspace.get.queryOptions(),
+		);
+	} catch (error) {
+		unstable_rethrow(error);
+		return null;
+	}
+}
+
 async function WorkspaceHeader({
 	params,
 }: Pick<LayoutProps<"/[slug]">, "params">) {
-	const [{ user }, { slug }] = await Promise.all([
-		requireGoogleAccess(),
+	await connection();
+	const [{ user }, { slug }, workspace] = await Promise.all([
+		requireMailboxAccess(),
 		params,
+		loadWorkspace(),
 	]);
-
-	const workspace = await getServerQueryClient()
-		.fetchQuery(getServerTrpc().workspace.get.queryOptions())
-		.catch((error: unknown) => {
-			unstable_rethrow(error);
-			return null;
-		});
 
 	if (workspace && workspace.slug !== slug) notFound();
 

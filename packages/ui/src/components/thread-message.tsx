@@ -16,7 +16,7 @@ function ThreadMessage({
 	from: string;
 	fromEmail: string;
 	fromImageUrl?: string | null;
-	sentAt: string;
+	sentAt: React.ReactNode;
 	direction: "INBOUND" | "OUTBOUND";
 	body: string | null;
 	action?: React.ReactNode;
@@ -59,7 +59,7 @@ function ThreadMessage({
 					</p>
 				) : (
 					<p className="text-muted-foreground text-xs italic">
-						No message body.
+						Message vide.
 					</p>
 				)}
 

@@ -37,22 +37,22 @@ import { Label } from "@crm/ui/components/label";
 import { Spinner } from "@crm/ui/components/spinner";
 import { StatusIndicator } from "@crm/ui/components/status-indicator";
 import { Switch } from "@crm/ui/components/switch";
-import { relativeTimeFromIso } from "@crm/ui/lib/format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { isSyncing, SYNC_POLL_MS } from "@/components/crm/sync-status";
+import { LocalRelativeTime } from "@/components/local-date-time";
+import { isSyncing, SYNC_POLL_MS } from "@/lib/sync-status";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 
 const SOURCES = {
 	calendar: {
-		label: "Meetings",
+		label: "Rendez-vous",
 		autoCreate: "Add the company and contact when you meet someone new",
 	},
 	gmail: {
-		label: "Email",
+		label: "E-mail",
 		autoCreate: "Add the company and contact when you reply to someone new",
 	},
 } as const;
@@ -95,39 +95,54 @@ function failureSignature(
 		lastError: string | null;
 	}[],
 ): string {
-	return sources
-		.filter((source) => source.status === "NEEDS_RECONNECT" || source.lastError)
-		.map((source) => `${source.source}:${source.lastError ?? "reconnect"}`)
-		.sort()
-		.join("|");
+	const failures: string[] = [];
+	for (const source of sources) {
+		if (source.status === "NEEDS_RECONNECT" || source.lastError) {
+			failures.push(`${source.source}:${source.lastError ?? "reconnect"}`);
+		}
+	}
+	return failures.sort().join("|");
 }
 
 function GoogleUnavailable() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Google</CardTitle>
+				<CardTitle>
+					<div className="flex items-center gap-2">
+						Google
+						<StatusIndicator size="sm" tone="neutral" label="Non configuré" />
+					</div>
+				</CardTitle>
 				<CardDescription>
-					Gmail and Calendar sync needs a Google OAuth client, and this install
-					does not have one. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in
-					the root .env file and restart.
+					Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the root .env file
+					and restart.
 				</CardDescription>
-
-				<CardAction>
-					<StatusIndicator size="sm" tone="neutral" label="Not configured" />
-				</CardAction>
 			</CardHeader>
 		</Card>
 	);
 }
 
-const CONNECT_ERRORS: Record<string, string> = {
-	"email_doesn't_match":
+const CONNECT_ERRORS = new Map([
+	[
+		"email_doesn't_match",
 		"That Google account has a different email address to the one you sign in with, so it cannot be attached to your account. Connect the Google account that matches your sign-in address.",
-};
+	],
+]);
 
-function ConnectGoogle({ connectError }: { connectError?: string }) {
+function ConnectGoogle({
+	slug,
+	connectError,
+}: {
+	slug: string;
+	connectError?: string;
+}) {
 	const [pending, setPending] = useState(false);
+
+	function fail(message?: string) {
+		setPending(false);
+		toast.error(message ?? "Could not reach Google.");
+	}
 
 	async function handleConnect() {
 		setPending(true);
@@ -137,62 +152,69 @@ function ConnectGoogle({ connectError }: { connectError?: string }) {
 		const { error } = await authClient.linkSocial({
 			provider: "google",
 			scopes: [...SYNC_SCOPES],
-			callbackURL: `${origin}/settings/connections`,
-			errorCallbackURL: `${origin}/settings/connections`,
+			callbackURL: `${origin}/${slug}/settings/connections/google`,
+			errorCallbackURL: `${origin}/${slug}/settings/connections/google?provider=google`,
 		});
 
-		if (error) {
-			toast.error(error.message ?? "Could not reach Google.");
-			setPending(false);
-		}
+		if (error) fail(error.message);
 	}
 
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Google</CardTitle>
+				<CardTitle>
+					<div className="flex items-center gap-2">
+						Google
+						<StatusIndicator size="sm" tone="neutral" label="Non connecté" />
+					</div>
+				</CardTitle>
 				<CardDescription>
-					Connect Gmail and Calendar, and new meetings and email threads are
-					added to the matching company as they happen. It is read-only —
-					nothing is ever sent on your behalf.
+					Read-only Gmail and Calendar. Only conversations with companies in the
+					CRM are stored.
 				</CardDescription>
 
 				<CardAction>
-					<StatusIndicator size="sm" tone="neutral" label="Not connected" />
+					<Button
+						size="sm"
+						disabled={pending}
+						onClick={() => {
+							handleConnect().catch(() => fail());
+						}}
+						type="button"
+					>
+						{pending ? (
+							<Spinner data-icon="inline-start" />
+						) : (
+							<GoogleLogo data-icon="inline-start" className="size-4" />
+						)}
+						Connect
+					</Button>
 				</CardAction>
 			</CardHeader>
 
-			<CardContent>
-				{connectError ? (
+			{connectError ? (
+				<CardContent>
 					<Alert variant="destructive">
 						<Icon icon={Warning} />
-						<AlertTitle>Google did not finish connecting</AlertTitle>
+						<AlertTitle>Google n'a pas terminé la connexion</AlertTitle>
 						<AlertDescription>
-							{CONNECT_ERRORS[connectError] ??
+							{CONNECT_ERRORS.get(connectError) ??
 								"Google returned an error before the connection was made. Try again."}
 						</AlertDescription>
 					</Alert>
-				) : null}
-
-				<Button disabled={pending} onClick={handleConnect} type="button">
-					{pending ? (
-						<Spinner data-icon="inline-start" />
-					) : (
-						<GoogleLogo data-icon="inline-start" className="size-4" />
-					)}
-					Connect Google
-				</Button>
-
-				<p className="text-muted-foreground text-xs">
-					Only conversations with companies in the CRM are stored. Personal mail
-					is discarded without being saved.
-				</p>
-			</CardContent>
+				</CardContent>
+			) : null}
 		</Card>
 	);
 }
 
-export function GoogleConnection({ connectError }: { connectError?: string }) {
+export function GoogleConnection({
+	slug,
+	connectError,
+}: {
+	slug: string;
+	connectError?: string;
+}) {
 	const trpc = useTRPC();
 	const cache = useCrmCache();
 	const queryClient = useQueryClient();
@@ -219,7 +241,7 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 		trpc.google.revokeAccess.mutationOptions({
 			onSuccess: () =>
 				window.location.assign(
-					status.data?.required ? "/" : "/settings/connections",
+					status.data?.required ? "/" : `/${slug}/settings/connections`,
 				),
 			onError: (error) => toast.error(error.message),
 		}),
@@ -257,7 +279,7 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 		status.data;
 
 	if (!configured) return <GoogleUnavailable />;
-	if (!linked) return <ConnectGoogle connectError={connectError} />;
+	if (!linked) return <ConnectGoogle slug={slug} connectError={connectError} />;
 
 	const failing = sources.filter(
 		(source) => source.status === "NEEDS_RECONNECT" || source.lastError,
@@ -273,19 +295,22 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Google</CardTitle>
+				<CardTitle>
+					<div className="flex items-center gap-2">
+						Google
+						<StatusIndicator
+							size="sm"
+							tone={healthy ? "success" : "warning"}
+							label={healthy ? "Connecté" : "Nécessite une action"}
+						/>
+					</div>
+				</CardTitle>
 				<CardDescription>
-					New meetings and email threads are added to the matching company as
-					they happen.
+					Meetings and email threads land on the matching company as they
+					happen.
 				</CardDescription>
 
 				<CardAction>
-					<StatusIndicator
-						size="sm"
-						tone={healthy ? "success" : "warning"}
-						label={healthy ? "Connected" : "Needs attention"}
-					/>
-
 					<Button
 						variant="contrast"
 						size="sm"
@@ -301,8 +326,12 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 				{!hasRefreshToken ? (
 					<Alert variant="destructive" attention={insistence}>
 						<Icon icon={Warning} />
-						<AlertTitle>Google did not return a refresh token</AlertTitle>
-						<AlertDescription>Sign out and back in.</AlertDescription>
+						<AlertTitle>
+							Google n'a pas renvoyé de jeton de rafraîchissement
+						</AlertTitle>
+						<AlertDescription>
+							Déconnectez-vous puis reconnectez-vous.
+						</AlertDescription>
 					</Alert>
 				) : failing.length > 0 ? (
 					failing.map((source) => {
@@ -326,7 +355,7 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 									<AlertAction>
 										<Button variant="contrast" size="xs" asChild>
 											<a href={url} target="_blank" rel="noreferrer">
-												Resolve
+												Résoudre
 												<Icon icon={Launch} data-icon="inline-end" />
 											</a>
 										</Button>
@@ -337,9 +366,13 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 					})
 				) : (
 					<p className="text-muted-foreground text-xs">
-						{lastSyncedAt
-							? `Last checked ${relativeTimeFromIso(lastSyncedAt)}`
-							: "Waiting for the first check"}
+						{lastSyncedAt ? (
+							<>
+								Dernière vérification <LocalRelativeTime date={lastSyncedAt} />
+							</>
+						) : (
+							"Waiting for the first check"
+						)}
 					</p>
 				)}
 
@@ -378,13 +411,15 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 						<AlertDialog>
 							<AlertDialogTrigger asChild>
 								<Button variant="ghost" size="xs" disabled={purge.isPending}>
-									Delete synced data
+									Supprimer les données synchronisées
 								</Button>
 							</AlertDialogTrigger>
 
 							<AlertDialogContent>
 								<AlertDialogHeader>
-									<AlertDialogTitle>Delete synced data?</AlertDialogTitle>
+									<AlertDialogTitle>
+										Supprimer les données synchronisées ?
+									</AlertDialogTitle>
 									<AlertDialogDescription>
 										Every email and meeting brought in from Google is removed
 										from the CRM. The next check starts from now, so nothing
@@ -393,12 +428,12 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 								</AlertDialogHeader>
 
 								<AlertDialogFooter>
-									<AlertDialogCancel>Cancel</AlertDialogCancel>
+									<AlertDialogCancel>Annuler</AlertDialogCancel>
 									<AlertDialogAction
 										variant="destructive"
 										onClick={() => purge.mutate()}
 									>
-										Delete
+										Supprimer
 									</AlertDialogAction>
 								</AlertDialogFooter>
 							</AlertDialogContent>
@@ -407,13 +442,13 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 						<AlertDialog>
 							<AlertDialogTrigger asChild>
 								<Button variant="ghost" size="xs" disabled={revoke.isPending}>
-									Revoke Google access
+									Révoquer l'accès Google
 								</Button>
 							</AlertDialogTrigger>
 
 							<AlertDialogContent>
 								<AlertDialogHeader>
-									<AlertDialogTitle>Revoke Google access?</AlertDialogTitle>
+									<AlertDialogTitle>Révoquer l'accès Google ?</AlertDialogTitle>
 									<AlertDialogDescription>
 										{required
 											? "You will be signed out, and you cannot use the CRM again until you grant access."
@@ -422,12 +457,12 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 								</AlertDialogHeader>
 
 								<AlertDialogFooter>
-									<AlertDialogCancel>Cancel</AlertDialogCancel>
+									<AlertDialogCancel>Annuler</AlertDialogCancel>
 									<AlertDialogAction
 										variant="destructive"
 										onClick={() => revoke.mutate()}
 									>
-										Revoke
+										Révoquer
 									</AlertDialogAction>
 								</AlertDialogFooter>
 							</AlertDialogContent>
@@ -439,7 +474,7 @@ export function GoogleConnection({ connectError }: { connectError?: string }) {
 								target="_blank"
 								rel="noreferrer"
 							>
-								Manage in your Google account
+								Gérer dans votre compte Google
 							</Link>
 						</Button>
 					</div>
