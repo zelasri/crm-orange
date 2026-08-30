@@ -61,6 +61,8 @@ import {
 	DOCUMENT_STATUS_TONES,
 	DOCUMENT_TYPE_LABELS,
 	ELIGIBILITY_LABELS,
+	enumLabel,
+	enumTone,
 	PRODUCT_INTEREST_LABELS,
 	QUALIFICATION_NEED_LABELS,
 	TEMPERATURE_LABELS,
@@ -399,11 +401,8 @@ function DealQualificationSection({
 					<div className="flex flex-wrap items-center gap-2">
 						{qualification.temperature ? (
 							<StatusIndicator
-								tone={TEMPERATURE_TONES[qualification.temperature] ?? "neutral"}
-								label={
-									TEMPERATURE_LABELS[qualification.temperature] ??
-									qualification.temperature
-								}
+								tone={enumTone(TEMPERATURE_TONES, qualification.temperature)}
+								label={enumLabel(TEMPERATURE_LABELS, qualification.temperature)}
 							/>
 						) : (
 							<EmptyCellValue />
@@ -423,16 +422,14 @@ function DealQualificationSection({
 				</DetailSheetProperty>
 				<DetailSheetProperty label="Besoin">
 					{qualification.need ? (
-						(QUALIFICATION_NEED_LABELS[qualification.need] ??
-						qualification.need)
+						enumLabel(QUALIFICATION_NEED_LABELS, qualification.need)
 					) : (
 						<EmptyCellValue />
 					)}
 				</DetailSheetProperty>
 				<DetailSheetProperty label="Produit">
 					{qualification.productInterest ? (
-						(PRODUCT_INTEREST_LABELS[qualification.productInterest] ??
-						qualification.productInterest)
+						enumLabel(PRODUCT_INTEREST_LABELS, qualification.productInterest)
 					) : (
 						<EmptyCellValue />
 					)}
@@ -451,8 +448,7 @@ function DealQualificationSection({
 				</DetailSheetProperty>
 				<DetailSheetProperty label="Éligibilité">
 					{qualification.eligibility ? (
-						(ELIGIBILITY_LABELS[qualification.eligibility] ??
-						qualification.eligibility)
+						enumLabel(ELIGIBILITY_LABELS, qualification.eligibility)
 					) : (
 						<EmptyCellValue />
 					)}
@@ -497,13 +493,11 @@ function DealDocuments({ documents }: { documents: Deal["documents"] }) {
 						key={document.id}
 						className="flex items-center justify-between gap-3 text-sm"
 					>
-						<span>{DOCUMENT_TYPE_LABELS[document.type] ?? document.type}</span>
+						<span>{enumLabel(DOCUMENT_TYPE_LABELS, document.type)}</span>
 						<span className="flex items-center gap-2">
 							<StatusIndicator
-								tone={DOCUMENT_STATUS_TONES[document.status] ?? "neutral"}
-								label={
-									DOCUMENT_STATUS_LABELS[document.status] ?? document.status
-								}
+								tone={enumTone(DOCUMENT_STATUS_TONES, document.status)}
+								label={enumLabel(DOCUMENT_STATUS_LABELS, document.status)}
 								size="sm"
 							/>
 							<span className="text-muted-foreground text-xs">
