@@ -70,6 +70,10 @@ export const qualificationUpdateInput = z.object({
 	scoreSource: z.string().trim().max(120).nullish(),
 });
 
+export const qualificationGetInput = z.object({
+	id: z.string().min(1),
+});
+
 export const qualificationCompleteInput = z.object({
 	id: z.string().min(1),
 	ownerId: z.string().min(1),

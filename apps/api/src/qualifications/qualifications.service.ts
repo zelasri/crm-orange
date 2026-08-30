@@ -24,6 +24,14 @@ export class QualificationsService {
 		return this.serialize(row);
 	}
 
+	async get(id: string): Promise<Qualification> {
+		const row = await this.db.qualification.findUnique({ where: { id } });
+
+		if (!row) throw new NotFoundException("Cette qualification n'existe pas.");
+
+		return this.serialize(row);
+	}
+
 	async update(input: QualificationUpdateInput): Promise<Qualification> {
 		const { id, ...fields } = input;
 

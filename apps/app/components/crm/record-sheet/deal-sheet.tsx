@@ -14,6 +14,7 @@ import {
 import { Icon } from "@crm/ui/components/icon";
 import { PersonAvatar } from "@crm/ui/components/person-avatar";
 import { SimpleTable, SimpleTableRow } from "@crm/ui/components/simple-table";
+import { StatusIndicator } from "@crm/ui/components/status-indicator";
 import { TableCell } from "@crm/ui/components/table";
 import {
 	Tooltip,
@@ -55,6 +56,16 @@ import {
 	LocalRelativeTime,
 } from "@/components/local-date-time";
 import { savingField } from "@/lib/pending-field";
+import {
+	DOCUMENT_STATUS_LABELS,
+	DOCUMENT_STATUS_TONES,
+	DOCUMENT_TYPE_LABELS,
+	ELIGIBILITY_LABELS,
+	PRODUCT_INTEREST_LABELS,
+	QUALIFICATION_NEED_LABELS,
+	TEMPERATURE_LABELS,
+	TEMPERATURE_TONES,
+} from "@/lib/qualification-labels";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
 import type { RouterOutputs } from "@/lib/trpc/types";
@@ -356,6 +367,9 @@ function DealOverview({ deal }: { deal: Deal }) {
 				</DetailSheetProperties>
 			</DetailSheetSection>
 
+			<DealQualificationSection qualification={deal.qualification} />
+			<DealDocuments documents={deal.documents} />
+
 			<DetailSheetSection title="Description">
 				<InlineTextArea
 					label="Description"
@@ -368,6 +382,138 @@ function DealOverview({ deal }: { deal: Deal }) {
 
 			<WhereItStands deal={deal} />
 		</DetailSheetBody>
+	);
+}
+
+function DealQualificationSection({
+	qualification,
+}: {
+	qualification: Deal["qualification"];
+}) {
+	if (!qualification) return null;
+
+	return (
+		<DetailSheetSection title="Préqualification">
+			<DetailSheetProperties>
+				<DetailSheetProperty label="Statut">
+					<div className="flex flex-wrap items-center gap-2">
+						{qualification.temperature ? (
+							<StatusIndicator
+								tone={TEMPERATURE_TONES[qualification.temperature] ?? "neutral"}
+								label={
+									TEMPERATURE_LABELS[qualification.temperature] ??
+									qualification.temperature
+								}
+							/>
+						) : (
+							<EmptyCellValue />
+						)}
+						{qualification.score !== null ? (
+							<span className="text-muted-foreground text-xs tabular-nums">
+								{qualification.score}/100
+							</span>
+						) : null}
+						{qualification.qualified !== null ? (
+							<StatusIndicator
+								tone={qualification.qualified ? "success" : "neutral"}
+								label={qualification.qualified ? "Qualifié" : "Non qualifié"}
+							/>
+						) : null}
+					</div>
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Besoin">
+					{qualification.need ? (
+						(QUALIFICATION_NEED_LABELS[qualification.need] ??
+						qualification.need)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Produit">
+					{qualification.productInterest ? (
+						(PRODUCT_INTEREST_LABELS[qualification.productInterest] ??
+						qualification.productInterest)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Adresse" wide>
+					{qualification.address ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Ville">
+					{qualification.city ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Opérateur actuel">
+					{qualification.currentProvider ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Urgence">
+					{qualification.urgency ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Éligibilité">
+					{qualification.eligibility ? (
+						(ELIGIBILITY_LABELS[qualification.eligibility] ??
+						qualification.eligibility)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Budget">
+					{qualification.budgetMad !== null ? (
+						formatMoney(qualification.budgetMad * 100, "MAD")
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				{qualification.notes ? (
+					<DetailSheetProperty label="Notes" wide>
+						{qualification.notes}
+					</DetailSheetProperty>
+				) : null}
+			</DetailSheetProperties>
+		</DetailSheetSection>
+	);
+}
+
+function DealDocuments({ documents }: { documents: Deal["documents"] }) {
+	if (documents.length === 0) return null;
+
+	const validated = documents.filter((d) => d.status === "VALIDATED").length;
+
+	return (
+		<DetailSheetSection
+			title="Dossier"
+			action={
+				<span className="text-muted-foreground text-xs tabular-nums">
+					{validated}/{documents.length} validées
+				</span>
+			}
+		>
+			<ul className="space-y-2">
+				{documents.map((document) => (
+					<li
+						key={document.id}
+						className="flex items-center justify-between gap-3 text-sm"
+					>
+						<span>{DOCUMENT_TYPE_LABELS[document.type] ?? document.type}</span>
+						<span className="flex items-center gap-2">
+							<StatusIndicator
+								tone={DOCUMENT_STATUS_TONES[document.status] ?? "neutral"}
+								label={
+									DOCUMENT_STATUS_LABELS[document.status] ?? document.status
+								}
+								size="sm"
+							/>
+							<span className="text-muted-foreground text-xs">
+								<LocalDateTime
+									date={document.createdAt}
+									options={DATE_OPTIONS}
+								/>
+							</span>
+						</span>
+					</li>
+				))}
+			</ul>
+		</DetailSheetSection>
 	);
 }
 

@@ -238,6 +238,28 @@ export class ContactsService {
 						createdAt: true,
 					},
 				},
+				consents: {
+					orderBy: { purpose: "asc" },
+					select: {
+						id: true,
+						purpose: true,
+						grantedAt: true,
+						revokedAt: true,
+						source: true,
+					},
+				},
+				documents: {
+					orderBy: { createdAt: "desc" },
+					select: {
+						id: true,
+						dealId: true,
+						type: true,
+						status: true,
+						fileSizeBytes: true,
+						createdAt: true,
+						validatedAt: true,
+					},
+				},
 			},
 		});
 
@@ -258,6 +280,8 @@ export class ContactsService {
 			facts,
 			company,
 			qualifications,
+			consents,
+			documents,
 			...rest
 		} = contact;
 
@@ -293,6 +317,16 @@ export class ContactsService {
 				...qualification,
 				completedAt: qualification.completedAt?.toISOString() ?? null,
 				createdAt: qualification.createdAt.toISOString(),
+			})),
+			consents: consents.map((consent) => ({
+				...consent,
+				grantedAt: consent.grantedAt?.toISOString() ?? null,
+				revokedAt: consent.revokedAt?.toISOString() ?? null,
+			})),
+			documents: documents.map((document) => ({
+				...document,
+				createdAt: document.createdAt.toISOString(),
+				validatedAt: document.validatedAt?.toISOString() ?? null,
 			})),
 		};
 	}

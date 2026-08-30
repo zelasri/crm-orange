@@ -1,10 +1,11 @@
 import { Inject } from "@nestjs/common";
-import { Input, Mutation, Router, UseMiddlewares } from "nestjs-trpc";
+import { Input, Mutation, Query, Router, UseMiddlewares } from "nestjs-trpc";
 import type { z } from "zod";
 import { AuthMiddleware } from "../trpc/middlewares/auth.middleware";
 import { restMeta } from "../trpc/openapi";
 import {
 	qualificationCompleteInput,
+	qualificationGetInput,
 	qualificationOutput,
 	qualificationSaveInput,
 	qualificationUpdateInput,
@@ -18,6 +19,15 @@ export class QualificationsRouter {
 		@Inject(QualificationsService)
 		private readonly qualifications: QualificationsService,
 	) {}
+
+	@Query({
+		input: qualificationGetInput,
+		output: qualificationOutput,
+		meta: restMeta("GET", "/qualifications/{id}", ["Qualifications"]),
+	})
+	async get(@Input("id") id: string) {
+		return this.qualifications.get(id);
+	}
 
 	@Mutation({
 		input: qualificationSaveInput,

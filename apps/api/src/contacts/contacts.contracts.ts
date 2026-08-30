@@ -245,6 +245,24 @@ const contactQualificationOutput = z.object({
 	createdAt: z.string(),
 });
 
+const contactConsentOutput = z.object({
+	id: z.string(),
+	purpose: z.string(),
+	grantedAt: z.string().nullable(),
+	revokedAt: z.string().nullable(),
+	source: z.string(),
+});
+
+const contactDocumentOutput = z.object({
+	id: z.string(),
+	dealId: z.string().nullable(),
+	type: z.string(),
+	status: z.string(),
+	fileSizeBytes: z.number().nullable(),
+	createdAt: z.string(),
+	validatedAt: z.string().nullable(),
+});
+
 export const contactByIdOutput = z.object({
 	id: z.string(),
 	firstName: z.string(),
@@ -280,6 +298,8 @@ export const contactByIdOutput = z.object({
 	isPrimaryContact: z.boolean(),
 	deals: z.array(contactDealOutput),
 	qualifications: z.array(contactQualificationOutput),
+	consents: z.array(contactConsentOutput),
+	documents: z.array(contactDocumentOutput),
 });
 
 export const contactBasicOutput = z.object({

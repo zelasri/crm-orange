@@ -216,6 +216,39 @@ export class DealsService {
 					select: { role: true, contact: { select: CONTACT_SELECT } },
 					orderBy: { contact: { firstName: "asc" } },
 				},
+				qualification: {
+					select: {
+						id: true,
+						customerType: true,
+						need: true,
+						productInterest: true,
+						address: true,
+						city: true,
+						urgency: true,
+						currentProvider: true,
+						budgetMad: true,
+						intent: true,
+						notes: true,
+						eligibility: true,
+						temperature: true,
+						score: true,
+						scoreSource: true,
+						qualified: true,
+						completedAt: true,
+						createdAt: true,
+					},
+				},
+				documents: {
+					orderBy: { type: "asc" },
+					select: {
+						id: true,
+						type: true,
+						status: true,
+						fileSizeBytes: true,
+						createdAt: true,
+						validatedAt: true,
+					},
+				},
 			},
 		});
 
@@ -230,6 +263,8 @@ export class DealsService {
 			fxRate,
 			fxRateAt,
 			archivedAt,
+			qualification,
+			documents,
 			...rest
 		} = deal;
 
@@ -247,6 +282,18 @@ export class DealsService {
 			createdAt: deal.createdAt.toISOString(),
 			archivedAt: archivedAt?.toISOString() ?? null,
 			contacts: contacts.map(({ role, contact }) => ({ ...contact, role })),
+			qualification: qualification
+				? {
+						...qualification,
+						completedAt: qualification.completedAt?.toISOString() ?? null,
+						createdAt: qualification.createdAt.toISOString(),
+					}
+				: null,
+			documents: documents.map((document) => ({
+				...document,
+				createdAt: document.createdAt.toISOString(),
+				validatedAt: document.validatedAt?.toISOString() ?? null,
+			})),
 		};
 	}
 

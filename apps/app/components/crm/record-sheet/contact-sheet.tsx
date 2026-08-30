@@ -19,10 +19,7 @@ import {
 import { Icon } from "@crm/ui/components/icon";
 import { PersonAvatar } from "@crm/ui/components/person-avatar";
 import { SimpleTable, SimpleTableRow } from "@crm/ui/components/simple-table";
-import {
-	StatusIndicator,
-	type StatusTone,
-} from "@crm/ui/components/status-indicator";
+import { StatusIndicator } from "@crm/ui/components/status-indicator";
 import { TableCell } from "@crm/ui/components/table";
 import { formatMoney } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -59,6 +56,17 @@ import { LocalDateTime, LocalRelativeDate } from "@/components/local-date-time";
 import { factsByField } from "@/lib/contact-facts";
 import { ENRICHMENT_POLL_MS, isEnriching } from "@/lib/enrichment-status";
 import { savingField } from "@/lib/pending-field";
+import {
+	CONSENT_PURPOSE_LABELS,
+	DOCUMENT_STATUS_LABELS,
+	DOCUMENT_STATUS_TONES,
+	DOCUMENT_TYPE_LABELS,
+	ELIGIBILITY_LABELS,
+	PRODUCT_INTEREST_LABELS,
+	QUALIFICATION_NEED_LABELS,
+	TEMPERATURE_LABELS,
+	TEMPERATURE_TONES,
+} from "@/lib/qualification-labels";
 import { hasContactLinks } from "@/lib/social-links";
 import { useCrmCache } from "@/lib/trpc/cache";
 import { useTRPC } from "@/lib/trpc/client";
@@ -421,6 +429,10 @@ function ContactOverview({ contact }: { contact: Contact }) {
 			</DetailSheetSection>
 
 			<ContactQualifications qualifications={contact.qualifications} />
+			<ContactDocuments
+				documents={contact.documents}
+				consents={contact.consents}
+			/>
 
 			{contact.brief ? <Background brief={contact.brief} /> : null}
 
@@ -439,40 +451,6 @@ function ContactOverview({ contact }: { contact: Contact }) {
 		</DetailSheetBody>
 	);
 }
-
-const NEED_LABELS: Record<string, string> = {
-	INTERNET: "Internet",
-	MOBILE: "Mobile",
-	BOX: "Box",
-};
-
-const PRODUCT_LABELS: Record<string, string> = {
-	FIBRE: "Fibre",
-	ADSL: "ADSL",
-	DAR_BOX: "Dar Box",
-	FORFAIT_MOBILE: "Forfait mobile",
-	FLOTTE_MOBILE: "Flotte mobile",
-	LIGNE_FIXE: "Ligne fixe",
-};
-
-const ELIGIBILITY_LABELS: Record<string, string> = {
-	FIBRE: "Fibre",
-	ADSL: "ADSL",
-	BOX_4G: "Box 4G",
-	NOT_ELIGIBLE: "Non éligible",
-};
-
-const TEMPERATURE_LABELS: Record<string, string> = {
-	HOT: "Chaud",
-	WARM: "Tiède",
-	COLD: "Froid",
-};
-
-const TEMPERATURE_TONES: Record<string, StatusTone> = {
-	HOT: "error",
-	WARM: "warning",
-	COLD: "info",
-};
 
 function ContactQualifications({
 	qualifications,
@@ -513,14 +491,15 @@ function ContactQualifications({
 				</DetailSheetProperty>
 				<DetailSheetProperty label="Besoin">
 					{latest.need ? (
-						(NEED_LABELS[latest.need] ?? latest.need)
+						(QUALIFICATION_NEED_LABELS[latest.need] ?? latest.need)
 					) : (
 						<EmptyCellValue />
 					)}
 				</DetailSheetProperty>
 				<DetailSheetProperty label="Produit">
 					{latest.productInterest ? (
-						(PRODUCT_LABELS[latest.productInterest] ?? latest.productInterest)
+						(PRODUCT_INTEREST_LABELS[latest.productInterest] ??
+						latest.productInterest)
 					) : (
 						<EmptyCellValue />
 					)}
@@ -601,7 +580,8 @@ function PreviousQualifications({
 								/>
 								{" · "}
 								{qualification.need
-									? (NEED_LABELS[qualification.need] ?? qualification.need)
+									? (QUALIFICATION_NEED_LABELS[qualification.need] ??
+										qualification.need)
 									: "Besoin inconnu"}
 								{qualification.temperature
 									? ` · ${TEMPERATURE_LABELS[qualification.temperature] ?? qualification.temperature}`
@@ -612,6 +592,85 @@ function PreviousQualifications({
 				</AccordionContent>
 			</AccordionItem>
 		</Accordion>
+	);
+}
+
+function ContactDocuments({
+	documents,
+	consents,
+}: {
+	documents: Contact["documents"];
+	consents: Contact["consents"];
+}) {
+	if (documents.length === 0 && consents.length === 0) return null;
+
+	return (
+		<DetailSheetSection title="Consentement et pièces">
+			{consents.length > 0 ? (
+				<DetailSheetProperties>
+					{consents.map((consent) => {
+						const granted =
+							consent.grantedAt !== null && consent.revokedAt === null;
+
+						return (
+							<DetailSheetProperty
+								key={consent.id}
+								label={
+									CONSENT_PURPOSE_LABELS[consent.purpose] ?? consent.purpose
+								}
+							>
+								<div className="flex items-center gap-2">
+									<StatusIndicator
+										tone={granted ? "success" : "neutral"}
+										label={granted ? "Accordé" : "Refusé"}
+									/>
+									{consent.grantedAt || consent.revokedAt ? (
+										<span className="text-muted-foreground text-xs">
+											<LocalDateTime
+												date={
+													(consent.grantedAt ?? consent.revokedAt) as string
+												}
+												options={DATE_OPTIONS}
+											/>
+										</span>
+									) : null}
+								</div>
+							</DetailSheetProperty>
+						);
+					})}
+				</DetailSheetProperties>
+			) : null}
+
+			{documents.length > 0 ? (
+				<ul className="mt-3 space-y-2">
+					{documents.map((document) => (
+						<li
+							key={document.id}
+							className="flex items-center justify-between gap-3 text-sm"
+						>
+							<span>
+								{DOCUMENT_TYPE_LABELS[document.type] ?? document.type}
+							</span>
+							<span className="flex items-center gap-2">
+								<StatusIndicator
+									tone={DOCUMENT_STATUS_TONES[document.status] ?? "neutral"}
+									label={
+										DOCUMENT_STATUS_LABELS[document.status] ?? document.status
+									}
+									size="sm"
+								/>
+								<span className="text-muted-foreground text-xs">
+									<LocalDateTime
+										date={document.createdAt}
+										options={DATE_OPTIONS}
+									/>
+								</span>
+							</span>
+						</li>
+					))}
+				</ul>
+			) : null}
+		</DetailSheetSection>
 	);
 }
 

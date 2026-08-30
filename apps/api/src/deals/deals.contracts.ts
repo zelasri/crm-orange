@@ -224,6 +224,36 @@ export const dealListOutput = z.object({
 
 export type DealListResult = z.infer<typeof dealListOutput>;
 
+const dealQualificationOutput = z.object({
+	id: z.string(),
+	customerType: z.string(),
+	need: z.string().nullable(),
+	productInterest: z.string().nullable(),
+	address: z.string().nullable(),
+	city: z.string().nullable(),
+	urgency: z.string().nullable(),
+	currentProvider: z.string().nullable(),
+	budgetMad: z.number().nullable(),
+	intent: z.string().nullable(),
+	notes: z.string().nullable(),
+	eligibility: z.string().nullable(),
+	temperature: z.string().nullable(),
+	score: z.number().nullable(),
+	scoreSource: z.string().nullable(),
+	qualified: z.boolean().nullable(),
+	completedAt: z.string().nullable(),
+	createdAt: z.string(),
+});
+
+const dealDocumentOutput = z.object({
+	id: z.string(),
+	type: z.string(),
+	status: z.string(),
+	fileSizeBytes: z.number().nullable(),
+	createdAt: z.string(),
+	validatedAt: z.string().nullable(),
+});
+
 export const dealDetailOutput = z.object({
 	id: z.string(),
 	name: z.string(),
@@ -245,6 +275,8 @@ export const dealDetailOutput = z.object({
 	createdAt: z.string(),
 	archivedAt: z.string().nullable(),
 	contacts: z.array(dealContactOutput),
+	qualification: dealQualificationOutput.nullable(),
+	documents: z.array(dealDocumentOutput),
 });
 
 export type DealDetail = z.infer<typeof dealDetailOutput>;
