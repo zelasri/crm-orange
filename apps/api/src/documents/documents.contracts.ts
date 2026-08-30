@@ -19,7 +19,7 @@ export const documentStatus = z.enum([
 
 export const documentOutput = z.object({
 	id: z.string(),
-	dealId: z.string(),
+	dealId: z.string().nullable(),
 	type: documentType,
 	status: documentStatus,
 	fileUrl: z.string().nullable(),
@@ -40,6 +40,40 @@ export const documentRejectInput = z.object({
 	reason: z.string().trim().min(1).max(300),
 });
 
+export const identityDocumentTypes = ["CIN_RECTO", "CIN_VERSO"] as const;
+
+export const documentUploadInput = z.object({
+	contactId: z.string().min(1),
+	dealId: z.string().min(1).nullable().default(null),
+	type: documentType,
+	mimeType: z.enum([
+		"image/jpeg",
+		"image/png",
+		"image/webp",
+		"application/pdf",
+	]),
+	contentBase64: z
+		.string()
+		.min(1)
+		.max(8_000_000)
+		.regex(
+			/^(?:[A-Za-z\d+/]{4})*(?:[A-Za-z\d+/]{2}==|[A-Za-z\d+/]{3}=)?$/,
+			"contentBase64 doit être du base64 valide.",
+		),
+	extractedData: z.record(z.string(), z.json()).nullable().default(null),
+	extractionSource: z.string().trim().max(120).nullable().default(null),
+});
+
+export const uploadedDocumentOutput = z.object({
+	id: z.string(),
+	contactId: z.string().nullable(),
+	dealId: z.string().nullable(),
+	type: documentType,
+	status: documentStatus,
+	fileSizeBytes: z.number().nullable(),
+	extractedData: z.json().nullable(),
+});
+
 export const dossierOutput = z.object({
 	dealId: z.string(),
 	complete: z.boolean(),
@@ -48,3 +82,5 @@ export const dossierOutput = z.object({
 
 export type SubscriptionDocument = z.infer<typeof documentOutput>;
 export type Dossier = z.infer<typeof dossierOutput>;
+export type DocumentUploadInput = z.infer<typeof documentUploadInput>;
+export type UploadedDocument = z.infer<typeof uploadedDocumentOutput>;

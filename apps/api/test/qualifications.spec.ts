@@ -25,6 +25,8 @@ const blank = {
 	intent: null,
 	notes: null,
 	eligibility: null,
+	temperature: null,
+	qualified: null,
 	score: null,
 	scoreSource: null,
 };
@@ -50,6 +52,11 @@ async function cleanup() {
 
 beforeEach(async () => {
 	await cleanup();
+	await db.appSetting.upsert({
+		where: { id: "app" },
+		create: { id: "app", reportingCurrency: "MAD" },
+		update: { reportingCurrency: "MAD" },
+	});
 	await db.user.upsert({
 		where: { id: ownerId },
 		create: {

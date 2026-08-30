@@ -1,12 +1,106 @@
 import type { Db } from "@crm/db";
 import { requiredSubscriptionDocuments } from "@crm/validation";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+	ForbiddenException,
+	Injectable,
+	NotFoundException,
+	PayloadTooLargeException,
+} from "@nestjs/common";
+import { ConsentsService } from "../consents/consents.service";
 import { InjectDatabase } from "../database/database.constants";
-import type { Dossier, SubscriptionDocument } from "./documents.contracts";
+import type {
+	DocumentUploadInput,
+	Dossier,
+	SubscriptionDocument,
+	UploadedDocument,
+} from "./documents.contracts";
+import { identityDocumentTypes } from "./documents.contracts";
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 @Injectable()
 export class DocumentsService {
-	constructor(@InjectDatabase() private readonly db: Db) {}
+	constructor(
+		@InjectDatabase() private readonly db: Db,
+		private readonly consents: ConsentsService,
+	) {}
+
+	async upload(input: DocumentUploadInput): Promise<UploadedDocument> {
+		const identity = (identityDocumentTypes as readonly string[]).includes(
+			input.type,
+		);
+
+		if (identity) {
+			const allowed = await this.consents.allows(
+				input.contactId,
+				"ID_DOCUMENT",
+			);
+
+			if (!allowed) {
+				throw new ForbiddenException(
+					"Cette personne n'a pas consenti à la conservation de sa pièce d'identité.",
+				);
+			}
+		}
+
+		const bytes = Buffer.from(input.contentBase64, "base64");
+
+		if (bytes.byteLength === 0) {
+			throw new PayloadTooLargeException("Le fichier est vide.");
+		}
+
+		if (bytes.byteLength > MAX_FILE_BYTES) {
+			throw new PayloadTooLargeException(
+				"Le fichier dépasse 5 Mo. Demandez une photo plus légère.",
+			);
+		}
+
+		const existing = await this.db.subscriptionDocument.findFirst({
+			where: {
+				contactId: input.contactId,
+				type: input.type,
+				dealId: input.dealId,
+			},
+			select: { id: true },
+		});
+
+		const data = {
+			contactId: input.contactId,
+			dealId: input.dealId,
+			type: input.type,
+			status: "RECEIVED" as const,
+			fileData: bytes,
+			fileMimeType: input.mimeType,
+			fileSizeBytes: bytes.byteLength,
+			extractedData: input.extractedData ?? undefined,
+			extractedAt: input.extractedData ? new Date() : null,
+			extractionSource: input.extractionSource ?? undefined,
+			rejectedReason: null,
+		};
+
+		const row = existing
+			? await this.db.subscriptionDocument.update({
+					where: { id: existing.id },
+					data,
+					select: this.uploadedSelect,
+				})
+			: await this.db.subscriptionDocument.create({
+					data,
+					select: this.uploadedSelect,
+				});
+
+		return row as UploadedDocument;
+	}
+
+	private readonly uploadedSelect = {
+		id: true,
+		contactId: true,
+		dealId: true,
+		type: true,
+		status: true,
+		fileSizeBytes: true,
+		extractedData: true,
+	} as const;
 
 	async list(dealId: string): Promise<SubscriptionDocument[]> {
 		return this.db.subscriptionDocument.findMany({
@@ -43,6 +137,14 @@ export class DocumentsService {
 	async validate(id: string): Promise<Dossier> {
 		const document = await this.require(id);
 
+		if (!document.dealId) {
+			throw new NotFoundException(
+				"Ce document n'est rattaché à aucune opportunité.",
+			);
+		}
+
+		const dealId = document.dealId;
+
 		return this.db.$transaction(async (tx) => {
 			await tx.subscriptionDocument.update({
 				where: { id },
@@ -54,13 +156,13 @@ export class DocumentsService {
 			});
 
 			const outstanding = await tx.subscriptionDocument.findMany({
-				where: { dealId: document.dealId, status: { not: "VALIDATED" } },
+				where: { dealId, status: { not: "VALIDATED" } },
 				select: { type: true },
 			});
 
 			if (outstanding.length === 0) {
 				await tx.deal.update({
-					where: { id: document.dealId },
+					where: { id: dealId },
 					data: {
 						stage: "DECISION_MAKER_BOUGHT_IN",
 						stageChangedAt: new Date(),
@@ -69,7 +171,7 @@ export class DocumentsService {
 			}
 
 			return {
-				dealId: document.dealId,
+				dealId,
 				complete: outstanding.length === 0,
 				missing: outstanding.map((row) => row.type),
 			};

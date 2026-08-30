@@ -8,8 +8,10 @@ import {
 	documentOutput,
 	documentReceiveInput,
 	documentRejectInput,
+	documentUploadInput,
 	documentValidateInput,
 	dossierOutput,
+	uploadedDocumentOutput,
 } from "./documents.contracts";
 import { DocumentsService } from "./documents.service";
 
@@ -36,6 +38,15 @@ export class DocumentsRouter {
 	})
 	async dossier(@Input("dealId") dealId: string) {
 		return this.documents.dossier(dealId);
+	}
+
+	@Mutation({
+		input: documentUploadInput,
+		output: uploadedDocumentOutput,
+		meta: restMeta("POST", "/documents/upload", ["Documents"]),
+	})
+	async upload(@Input() input: z.infer<typeof documentUploadInput>) {
+		return this.documents.upload(input);
 	}
 
 	@Mutation({

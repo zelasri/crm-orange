@@ -115,6 +115,8 @@ export class QualificationsService {
 		dealId: string | null;
 		need: string | null;
 		eligibility: string | null;
+		temperature: string | null;
+		qualified: boolean | null;
 		completedAt: Date | null;
 	}): Qualification {
 		return {
@@ -123,6 +125,8 @@ export class QualificationsService {
 			dealId: row.dealId,
 			need: row.need,
 			eligibility: row.eligibility,
+			temperature: row.temperature,
+			qualified: row.qualified,
 			completedAt: row.completedAt,
 		};
 	}

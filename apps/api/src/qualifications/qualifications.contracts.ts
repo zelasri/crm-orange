@@ -26,6 +26,8 @@ export const qualificationSaveInput = z.object({
 		.enum(["FIBRE", "ADSL", "BOX_4G", "NOT_ELIGIBLE"])
 		.nullable()
 		.default(null),
+	temperature: z.enum(["HOT", "WARM", "COLD"]).nullable().default(null),
+	qualified: z.boolean().nullable().default(null),
 	score: z.number().int().min(0).max(100).nullable().default(null),
 	scoreSource: z.string().trim().max(120).nullable().default(null),
 });
@@ -36,6 +38,8 @@ export const qualificationOutput = z.object({
 	dealId: z.string().nullable(),
 	need: z.string().nullable(),
 	eligibility: z.string().nullable(),
+	temperature: z.string().nullable(),
+	qualified: z.boolean().nullable(),
 	completedAt: z.date().nullable(),
 });
 

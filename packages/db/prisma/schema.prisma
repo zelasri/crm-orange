@@ -389,7 +389,9 @@ model Contact {
   lastActivityAt DateTime?
   archivedAt     DateTime?
 
-  qualifications  Qualification[]    @relation("ContactQualifications")
+  qualifications  Qualification[]        @relation("ContactQualifications")
+  consents        ContactConsent[]       @relation("ContactConsents")
+  documents       SubscriptionDocument[] @relation("ContactDocuments")
   deals           DealContact[]
   activities      Activity[]
   emailThreads    EmailThread[]
@@ -449,6 +451,20 @@ enum ProductInterest {
   FORFAIT_MOBILE
   FLOTTE_MOBILE
   LIGNE_FIXE
+}
+
+enum LeadTemperature {
+  HOT
+  WARM
+  COLD
+}
+
+enum ConsentPurpose {
+  DATA_PROCESSING
+  ID_DOCUMENT
+  EMAIL_MARKETING
+  SMS_MARKETING
+  WHATSAPP
 }
 
 enum SubscriptionDocumentType {
@@ -1680,6 +1696,9 @@ model Qualification {
 
   eligibility Eligibility?
 
+  temperature LeadTemperature?
+  qualified   Boolean?
+
   score       Int?
   scoreSource String?
 
@@ -1692,20 +1711,49 @@ model Qualification {
 }
 
 model SubscriptionDocument {
-  id     String @id @default(cuid())
-  dealId String
-  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  id     String  @id @default(cuid())
+  dealId String?
+  deal   Deal?   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  contactId String?
+  contact   Contact? @relation("ContactDocuments", fields: [contactId], references: [id], onDelete: Cascade)
 
   type           SubscriptionDocumentType
   status         SubscriptionDocumentStatus @default(REQUIRED)
   fileUrl        String?
+  fileData       Bytes?
+  fileMimeType   String?
+  fileSizeBytes  Int?
+  extractedData  Json?
+  extractedAt    DateTime?
+  extractionSource String?
   rejectedReason String?
   validatedAt    DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([dealId, type])
+  @@index([dealId, type])
+  @@index([contactId, type])
   @@index([status])
   @@map("subscriptionDocument")
+}
+
+model ContactConsent {
+  id        String         @id @default(cuid())
+  contactId String
+  contact   Contact        @relation("ContactConsents", fields: [contactId], references: [id], onDelete: Cascade)
+
+  purpose   ConsentPurpose
+  grantedAt DateTime?
+  revokedAt DateTime?
+  source    String
+  evidence  Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([contactId, purpose])
+  @@index([purpose, grantedAt])
+  @@map("contactConsent")
 }

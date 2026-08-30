@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { db } from "@crm/db";
+import { ConsentsService } from "../src/consents/consents.service";
 import { DocumentsService } from "../src/documents/documents.service";
 import { LeadsService } from "../src/leads/leads.service";
 import { QualificationsService } from "../src/qualifications/qualifications.service";
@@ -10,7 +11,8 @@ const ownerId = `owner-docs-${suffix}`;
 
 const leads = new LeadsService(db);
 const quals = new QualificationsService(db);
-const documents = new DocumentsService(db);
+const consents = new ConsentsService(db);
+const documents = new DocumentsService(db, consents);
 
 const blank = {
 	need: "INTERNET" as const,
@@ -23,6 +25,8 @@ const blank = {
 	intent: null,
 	notes: null,
 	eligibility: "FIBRE" as const,
+	temperature: null,
+	qualified: null,
 	score: null,
 	scoreSource: null,
 };
