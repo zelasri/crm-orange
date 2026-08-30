@@ -10,6 +10,7 @@ import { InjectDatabase } from "../database/database.constants";
 import type {
 	Qualification,
 	QualificationSaveInput,
+	QualificationUpdateInput,
 } from "./qualifications.contracts";
 
 export const INDIVIDUALS_COMPANY_ID = "company-particuliers";
@@ -20,6 +21,32 @@ export class QualificationsService {
 
 	async save(input: QualificationSaveInput): Promise<Qualification> {
 		const row = await this.db.qualification.create({ data: input });
+		return this.serialize(row);
+	}
+
+	async update(input: QualificationUpdateInput): Promise<Qualification> {
+		const { id, ...fields } = input;
+
+		const exists = await this.db.qualification.findUnique({
+			where: { id },
+			select: { completedAt: true },
+		});
+
+		if (!exists)
+			throw new NotFoundException("Cette qualification n'existe pas.");
+
+		if (exists.completedAt) {
+			throw new BadRequestException(
+				"Cette qualification est terminée et ne peut plus changer.",
+			);
+		}
+
+		const data = Object.fromEntries(
+			Object.entries(fields).filter(([, value]) => value !== undefined),
+		);
+
+		const row = await this.db.qualification.update({ where: { id }, data });
+
 		return this.serialize(row);
 	}
 

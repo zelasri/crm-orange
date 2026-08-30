@@ -7,6 +7,7 @@ import {
 	qualificationCompleteInput,
 	qualificationOutput,
 	qualificationSaveInput,
+	qualificationUpdateInput,
 } from "./qualifications.contracts";
 import { QualificationsService } from "./qualifications.service";
 
@@ -25,6 +26,15 @@ export class QualificationsRouter {
 	})
 	async save(@Input() input: z.infer<typeof qualificationSaveInput>) {
 		return this.qualifications.save(input);
+	}
+
+	@Mutation({
+		input: qualificationUpdateInput,
+		output: qualificationOutput,
+		meta: restMeta("POST", "/qualifications/update", ["Qualifications"]),
+	})
+	async update(@Input() input: z.infer<typeof qualificationUpdateInput>) {
+		return this.qualifications.update(input);
 	}
 
 	@Mutation({

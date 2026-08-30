@@ -43,6 +43,33 @@ export const qualificationOutput = z.object({
 	completedAt: z.date().nullable(),
 });
 
+export const qualificationUpdateInput = z.object({
+	id: z.string().min(1),
+	need: z.enum(["INTERNET", "MOBILE", "BOX"]).nullish(),
+	productInterest: z
+		.enum([
+			"FIBRE",
+			"ADSL",
+			"DAR_BOX",
+			"FORFAIT_MOBILE",
+			"FLOTTE_MOBILE",
+			"LIGNE_FIXE",
+		])
+		.nullish(),
+	address: z.string().trim().max(300).nullish(),
+	city: z.string().trim().max(120).nullish(),
+	urgency: z.string().trim().max(120).nullish(),
+	currentProvider: z.string().trim().max(120).nullish(),
+	budgetMad: z.number().int().min(0).max(1_000_000).nullish(),
+	intent: z.string().trim().max(120).nullish(),
+	notes: z.string().trim().max(4000).nullish(),
+	eligibility: z.enum(["FIBRE", "ADSL", "BOX_4G", "NOT_ELIGIBLE"]).nullish(),
+	temperature: z.enum(["HOT", "WARM", "COLD"]).nullish(),
+	qualified: z.boolean().nullish(),
+	score: z.number().int().min(0).max(100).nullish(),
+	scoreSource: z.string().trim().max(120).nullish(),
+});
+
 export const qualificationCompleteInput = z.object({
 	id: z.string().min(1),
 	ownerId: z.string().min(1),
@@ -50,3 +77,4 @@ export const qualificationCompleteInput = z.object({
 
 export type QualificationSaveInput = z.infer<typeof qualificationSaveInput>;
 export type Qualification = z.infer<typeof qualificationOutput>;
+export type QualificationUpdateInput = z.infer<typeof qualificationUpdateInput>;

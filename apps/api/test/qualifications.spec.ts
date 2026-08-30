@@ -125,6 +125,44 @@ describe("QualificationsService", () => {
 		expect(deal.companyId).toBe(INDIVIDUALS_COMPANY_ID);
 	});
 
+	it("updates only the fields it was given", async () => {
+		const lead = await newLead();
+		const saved = await service.save({
+			...blank,
+			contactId: lead.id,
+			need: "INTERNET",
+			city: "Casablanca",
+		});
+
+		await service.update({
+			id: saved.id,
+			address: "5 rue Tarik",
+			temperature: "HOT",
+		});
+
+		const row = await db.qualification.findUniqueOrThrow({
+			where: { id: saved.id },
+		});
+
+		expect(row.need).toBe("INTERNET");
+		expect(row.city).toBe("Casablanca");
+		expect(row.address).toBe("5 rue Tarik");
+		expect(row.temperature).toBe("HOT");
+	});
+
+	it("refuses to update a qualification that is already complete", async () => {
+		const lead = await newLead();
+		const saved = await service.save({
+			...blank,
+			contactId: lead.id,
+			need: "MOBILE",
+			eligibility: "ADSL",
+		});
+		await service.complete(saved.id, ownerId);
+
+		expect(service.update({ id: saved.id, city: "Rabat" })).rejects.toThrow();
+	});
+
 	it("marks the contact LOST when the address is not eligible", async () => {
 		const lead = await newLead();
 		const saved = await service.save({
