@@ -223,6 +223,28 @@ const contactDealOutput = z.object({
 	amountCents: z.number().nullable(),
 });
 
+const contactQualificationOutput = z.object({
+	id: z.string(),
+	dealId: z.string().nullable(),
+	customerType: z.enum(["B2C", "B2B"]),
+	need: z.string().nullable(),
+	productInterest: z.string().nullable(),
+	address: z.string().nullable(),
+	city: z.string().nullable(),
+	urgency: z.string().nullable(),
+	currentProvider: z.string().nullable(),
+	budgetMad: z.number().nullable(),
+	intent: z.string().nullable(),
+	notes: z.string().nullable(),
+	eligibility: z.string().nullable(),
+	temperature: z.string().nullable(),
+	score: z.number().nullable(),
+	scoreSource: z.string().nullable(),
+	qualified: z.boolean().nullable(),
+	completedAt: z.string().nullable(),
+	createdAt: z.string(),
+});
+
 export const contactByIdOutput = z.object({
 	id: z.string(),
 	firstName: z.string(),
@@ -257,6 +279,7 @@ export const contactByIdOutput = z.object({
 	relationship: contactRelationshipOutput,
 	isPrimaryContact: z.boolean(),
 	deals: z.array(contactDealOutput),
+	qualifications: z.array(contactQualificationOutput),
 });
 
 export const contactBasicOutput = z.object({

@@ -214,6 +214,30 @@ export class ContactsService {
 						},
 					},
 				},
+				qualifications: {
+					orderBy: { createdAt: "desc" },
+					select: {
+						id: true,
+						dealId: true,
+						customerType: true,
+						need: true,
+						productInterest: true,
+						address: true,
+						city: true,
+						urgency: true,
+						currentProvider: true,
+						budgetMad: true,
+						intent: true,
+						notes: true,
+						eligibility: true,
+						temperature: true,
+						score: true,
+						scoreSource: true,
+						qualified: true,
+						completedAt: true,
+						createdAt: true,
+					},
+				},
 			},
 		});
 
@@ -226,8 +250,16 @@ export class ContactsService {
 			contact.company?.id ?? null,
 		);
 
-		const { deals, createdAt, archivedAt, brief, facts, company, ...rest } =
-			contact;
+		const {
+			deals,
+			createdAt,
+			archivedAt,
+			brief,
+			facts,
+			company,
+			qualifications,
+			...rest
+		} = contact;
 
 		return {
 			...rest,
@@ -256,6 +288,11 @@ export class ContactsService {
 				amount: undefined,
 				amountCents: toCents(deal.amount),
 				expectedCloseDate: deal.expectedCloseDate?.toISOString() ?? null,
+			})),
+			qualifications: qualifications.map((qualification) => ({
+				...qualification,
+				completedAt: qualification.completedAt?.toISOString() ?? null,
+				createdAt: qualification.createdAt.toISOString(),
 			})),
 		};
 	}

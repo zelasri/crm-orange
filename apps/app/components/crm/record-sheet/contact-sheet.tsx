@@ -19,8 +19,12 @@ import {
 import { Icon } from "@crm/ui/components/icon";
 import { PersonAvatar } from "@crm/ui/components/person-avatar";
 import { SimpleTable, SimpleTableRow } from "@crm/ui/components/simple-table";
-import { StatusIndicator } from "@crm/ui/components/status-indicator";
+import {
+	StatusIndicator,
+	type StatusTone,
+} from "@crm/ui/components/status-indicator";
 import { TableCell } from "@crm/ui/components/table";
+import { formatMoney } from "@crm/ui/lib/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AgentPanel } from "@/components/crm/agent-panel";
@@ -416,6 +420,8 @@ function ContactOverview({ contact }: { contact: Contact }) {
 				</DetailSheetProperties>
 			</DetailSheetSection>
 
+			<ContactQualifications qualifications={contact.qualifications} />
+
 			{contact.brief ? <Background brief={contact.brief} /> : null}
 
 			<WeKnowThem
@@ -431,6 +437,181 @@ function ContactOverview({ contact }: { contact: Contact }) {
 
 			<WebsiteActivity contactId={contact.id} />
 		</DetailSheetBody>
+	);
+}
+
+const NEED_LABELS: Record<string, string> = {
+	INTERNET: "Internet",
+	MOBILE: "Mobile",
+	BOX: "Box",
+};
+
+const PRODUCT_LABELS: Record<string, string> = {
+	FIBRE: "Fibre",
+	ADSL: "ADSL",
+	DAR_BOX: "Dar Box",
+	FORFAIT_MOBILE: "Forfait mobile",
+	FLOTTE_MOBILE: "Flotte mobile",
+	LIGNE_FIXE: "Ligne fixe",
+};
+
+const ELIGIBILITY_LABELS: Record<string, string> = {
+	FIBRE: "Fibre",
+	ADSL: "ADSL",
+	BOX_4G: "Box 4G",
+	NOT_ELIGIBLE: "Non éligible",
+};
+
+const TEMPERATURE_LABELS: Record<string, string> = {
+	HOT: "Chaud",
+	WARM: "Tiède",
+	COLD: "Froid",
+};
+
+const TEMPERATURE_TONES: Record<string, StatusTone> = {
+	HOT: "error",
+	WARM: "warning",
+	COLD: "info",
+};
+
+function ContactQualifications({
+	qualifications,
+}: {
+	qualifications: Contact["qualifications"];
+}) {
+	const [latest, ...history] = qualifications;
+
+	if (!latest) return null;
+
+	return (
+		<DetailSheetSection title="Préqualification">
+			<DetailSheetProperties>
+				<DetailSheetProperty label="Statut">
+					<div className="flex flex-wrap items-center gap-2">
+						{latest.temperature ? (
+							<StatusIndicator
+								tone={TEMPERATURE_TONES[latest.temperature] ?? "neutral"}
+								label={
+									TEMPERATURE_LABELS[latest.temperature] ?? latest.temperature
+								}
+							/>
+						) : (
+							<EmptyCellValue />
+						)}
+						{latest.score !== null ? (
+							<span className="text-muted-foreground text-xs tabular-nums">
+								{latest.score}/100
+							</span>
+						) : null}
+						{latest.qualified !== null ? (
+							<StatusIndicator
+								tone={latest.qualified ? "success" : "neutral"}
+								label={latest.qualified ? "Qualifié" : "Non qualifié"}
+							/>
+						) : null}
+					</div>
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Besoin">
+					{latest.need ? (
+						(NEED_LABELS[latest.need] ?? latest.need)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Produit">
+					{latest.productInterest ? (
+						(PRODUCT_LABELS[latest.productInterest] ?? latest.productInterest)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Adresse" wide>
+					{latest.address ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Ville">
+					{latest.city ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Opérateur actuel">
+					{latest.currentProvider ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Urgence">
+					{latest.urgency ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Éligibilité">
+					{latest.eligibility ? (
+						(ELIGIBILITY_LABELS[latest.eligibility] ?? latest.eligibility)
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Budget">
+					{latest.budgetMad !== null ? (
+						formatMoney(latest.budgetMad * 100, "MAD")
+					) : (
+						<EmptyCellValue />
+					)}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Intention">
+					{latest.intent ?? <EmptyCellValue />}
+				</DetailSheetProperty>
+				<DetailSheetProperty label="Reçu le">
+					<LocalDateTime
+						date={latest.completedAt ?? latest.createdAt}
+						options={DATE_OPTIONS}
+					/>
+				</DetailSheetProperty>
+				{latest.notes ? (
+					<DetailSheetProperty label="Notes" wide>
+						{latest.notes}
+					</DetailSheetProperty>
+				) : null}
+			</DetailSheetProperties>
+
+			{history.length > 0 ? (
+				<DetailSheetProperties>
+					<DetailSheetProperty label="Historique" wide>
+						<PreviousQualifications qualifications={history} />
+					</DetailSheetProperty>
+				</DetailSheetProperties>
+			) : null}
+		</DetailSheetSection>
+	);
+}
+
+function PreviousQualifications({
+	qualifications,
+}: {
+	qualifications: Contact["qualifications"];
+}) {
+	return (
+		<Accordion type="single" collapsible>
+			<AccordionItem value="previous-qualifications">
+				<AccordionTrigger variant="subtle">
+					{qualifications.length === 1
+						? "1 préqualification précédente"
+						: `${qualifications.length} préqualifications précédentes`}
+				</AccordionTrigger>
+				<AccordionContent>
+					<ul className="space-y-2">
+						{qualifications.map((qualification) => (
+							<li key={qualification.id} className="text-xs">
+								<LocalDateTime
+									date={qualification.completedAt ?? qualification.createdAt}
+									options={DATE_OPTIONS}
+								/>
+								{" · "}
+								{qualification.need
+									? (NEED_LABELS[qualification.need] ?? qualification.need)
+									: "Besoin inconnu"}
+								{qualification.temperature
+									? ` · ${TEMPERATURE_LABELS[qualification.temperature] ?? qualification.temperature}`
+									: ""}
+							</li>
+						))}
+					</ul>
+				</AccordionContent>
+			</AccordionItem>
+		</Accordion>
 	);
 }
 
